@@ -1,3 +1,4 @@
+import { tokens } from '@/shared/theme/theme';
 import { prayerName } from './appointmentLocale';
 import { useLocale } from '@/shared/i18n';
 import React, { useEffect, useMemo } from 'react';
@@ -259,7 +260,7 @@ export const AppointmentFormModal = ({ open, onClose, appointment, initialDate, 
                     variant="contained"
                     onClick={handleSubmit(onSubmit)}
                     loading={createMutation.isPending || updateMutation.isPending}
-                    sx={{ bgcolor: '#2D9596', '&:hover': { bgcolor: '#267D7E' } }}
+                    sx={{ bgcolor: tokens.primary.main, '&:hover': { bgcolor: tokens.primary.dark } }}
                 >
                     {isEditMode ? t("Update","تحديث") : t("Book Appointment","حجز موعد")}
                 </LoadingButton>

@@ -1,3 +1,4 @@
+import { tokens } from '@/shared/theme/theme';
 import { appointmentStatus, displayDate } from '../dashboardLabels';
 import { useLocale } from '@/shared/i18n';
 import React, { useMemo } from 'react';
@@ -82,7 +83,7 @@ export const DoctorDashboard = ({ user }) => {
             <title>{t("Dashboard | SAKINAH", "لوحة التحكم | سكينة")}</title>
 
             {/* Banner */}
-            <Paper sx={{ p: 3, mb: 3, background: 'linear-gradient(135deg, #2D9596 0%, #0d4a4b 100%)', color: 'white', borderRadius: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
+            <Paper sx={{ p: 3, mb: 3, background: 'linear-gradient(135deg, var(--sk-primary) 0%, var(--sk-hover) 100%)', color: 'white', borderRadius: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
                 <Box>
                     <Typography variant="h5" sx={{ fontWeight: "bold" }} >
                         {getGreeting(t)}{t(", Dr.", "، د.")} {user?.fullName?.split(' ').pop()}.
@@ -92,7 +93,7 @@ export const DoctorDashboard = ({ user }) => {
                     </Typography>
                 </Box>
                 <Box sx={{ display: 'flex', gap: 2 }}>
-                    <Button variant="contained" sx={{ bgcolor: 'white', color: '#0d4a4b', fontWeight: 'bold' }} startIcon={<PersonAddIcon />} component={RouterLink} to="/dashboard/patients/new">
+                    <Button variant="contained" sx={{ bgcolor: 'white', color: 'var(--sk-hover)', fontWeight: 'bold' }} startIcon={<PersonAddIcon />} component={RouterLink} to="/dashboard/patients/new">
                         {t("New Patient", "مريض جديد")}
                     </Button>
                     <Button variant="outlined" sx={{ borderColor: 'white', color: 'white', '&:hover': { borderColor: 'white', bgcolor: 'rgba(255,255,255,0.1)' } }} startIcon={<CalendarMonthIcon />} component={RouterLink} to="/dashboard/appointments">
@@ -104,7 +105,7 @@ export const DoctorDashboard = ({ user }) => {
             {/* KPI Row */}
             <Grid container spacing={2} sx={{ mb: 3 }}>
                 {[
-                    { title: t("Today's Patients", "مرضى اليوم"),    value: aptsLoading     ? null : activeApts.length,  icon: <CalendarTodayIcon />,       color: '#2D9596' },
+                    { title: t("Today's Patients", "مرضى اليوم"),    value: aptsLoading     ? null : activeApts.length,  icon: <CalendarTodayIcon />,       color: tokens.primary.main },
                     { title: t("My Total Patients", "إجمالي مرضاي"),   value: patientsLoading ? null : totalPatients,      icon: <PeopleIcon />,              color: '#1976d2' },
                     { title: t("Active Prescriptions", "الوصفات النشطة"),value: rxLoading       ? null : pendingRxCount,     icon: <MedicationIcon />,          color: '#7b1fa2' },
                     { title: t("Completion Rate", "نسبة الإنجاز"),     value: aptsLoading     ? null : `${completionRate}%`, icon: <CheckCircleOutlineIcon />, color: '#f57c00' },
@@ -220,7 +221,7 @@ export const DoctorDashboard = ({ user }) => {
                     <BarChart
                         height={160}
                         xAxis={[{ data: weekChartData.map(d => d.label), scaleType: 'band' }]}
-                        series={[{ data: weekChartData.map(d => d.count), color: '#2D9596', label: t("Appointments", "المواعيد") }]}
+                        series={[{ data: weekChartData.map(d => d.count), color: tokens.primary.main, label: t("Appointments", "المواعيد") }]}
                         margin={{ top: 10, bottom: 30, left: 30, right: 10 }}
                         slotProps={{ legend: { hidden: true } }}
                     />

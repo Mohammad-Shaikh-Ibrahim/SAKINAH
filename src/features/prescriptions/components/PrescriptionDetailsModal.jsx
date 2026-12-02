@@ -1,3 +1,4 @@
+import { tokens } from '@/shared/theme/theme';
 import { prescriptionDate, prescriptionValue } from './prescriptionLocale';
 import { useLocale } from '@/shared/i18n';
 import React, { useRef } from 'react';
@@ -101,7 +102,7 @@ export const PrescriptionDetailsModal = ({ open, onClose, prescription, patient 
 
                 <ReactToPrint
                     trigger={() => (
-                        <Button variant="contained" startIcon={<PrintIcon />} sx={{ bgcolor: '#2D9596' }}>{t("Print Prescription","طباعة الوصفة")} </Button>
+                        <Button variant="contained" startIcon={<PrintIcon />} sx={{ bgcolor: tokens.primary.main }}>{t("Print Prescription","طباعة الوصفة")} </Button>
                     )}
                     content={() => componentRef.current}
                 />

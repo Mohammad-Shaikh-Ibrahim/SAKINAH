@@ -1,3 +1,4 @@
+import { tokens } from '@/shared/theme/theme';
 import { prescriptionDate, prescriptionValue } from '../components/prescriptionLocale';
 import { useLocale } from '@/shared/i18n';
 import React, { useRef } from 'react';
@@ -160,12 +161,12 @@ export const PrescriptionDetailsPage = () => {
                             onClick={handlePrint}
                             size="large"
                             sx={{
-                                bgcolor: '#2D9596',
-                                '&:hover': { bgcolor: '#267D7E' },
+                                bgcolor: tokens.primary.main,
+                                '&:hover': { bgcolor: tokens.primary.dark },
                                 borderRadius: 2,
                                 px: 4,
                                 py: 1,
-                                boxShadow: '0 4px 12px rgba(45, 149, 150, 0.3)'
+                                boxShadow: '0 4px 12px rgba(53, 104, 84, 0.3)'
                             }}
                         >{t("Print PDF","طباعة PDF")} </Button>
                     </Box>
@@ -284,7 +285,7 @@ export const PrescriptionDetailsPage = () => {
                                                     }
                                                 }}
                                             >
-                                                <Box sx={{ p: 2, bgcolor: '#2D9596', color: 'white' }}>
+                                                <Box sx={{ p: 2, bgcolor: tokens.primary.main, color: 'white' }}>
                                                     <Typography variant="h6" sx={{
                                                         fontWeight: "bold"
                                                     }}>{getMedicationName(med, t('Unnamed medication', 'دواء غير مسمّى'))}</Typography>
@@ -374,11 +375,11 @@ export const PrescriptionDetailsPage = () => {
                                             sx={{
                                                 width: 80,
                                                 height: 80,
-                                                bgcolor: '#2D9596',
+                                                bgcolor: tokens.primary.main,
                                                 fontSize: '2rem',
                                                 mb: 2,
                                                 mx: 'auto',
-                                                boxShadow: '0 4px 12px rgba(45, 149, 150, 0.4)'
+                                                boxShadow: '0 4px 12px rgba(53, 104, 84, 0.4)'
                                             }}
                                         >
                                             {String(patient.firstName || '').charAt(0)}

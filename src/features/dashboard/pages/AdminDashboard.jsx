@@ -1,3 +1,4 @@
+import { tokens } from '@/shared/theme/theme';
 import { datePreset, displayDate } from '../dashboardLabels';
 import { actionName, auditDetail, formatAuditDate } from '../../users/model/displayLabels';
 import { useLocale } from '@/shared/i18n';
@@ -74,7 +75,7 @@ export const AdminDashboard = ({ user }) => {
             <title>{t("Clinic Overview | SAKINAH", "نظرة عامة على العيادة | سكينة")}</title>
 
             {/* Banner */}
-            <Paper sx={{ p: 3, mb: 3, background: 'linear-gradient(135deg, #2D9596 0%, #0d4a4b 100%)', color: 'white', borderRadius: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
+            <Paper sx={{ p: 3, mb: 3, background: 'linear-gradient(135deg, var(--sk-primary) 0%, var(--sk-hover) 100%)', color: 'white', borderRadius: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
                 <Box>
                     <Typography variant="h5" sx={{ fontWeight: "bold" }} >{t("Clinic Overview", "نظرة عامة على العيادة")}</Typography>
                     <Typography variant="body2" sx={{ opacity: 0.85 }}>
@@ -82,7 +83,7 @@ export const AdminDashboard = ({ user }) => {
                     </Typography>
                 </Box>
                 <Box sx={{ display: 'flex', gap: 2 }}>
-                    <Button variant="contained" sx={{ bgcolor: 'white', color: '#0d4a4b', fontWeight: 'bold' }} startIcon={<PersonAddIcon />} component={RouterLink} to="/dashboard/users">
+                    <Button variant="contained" sx={{ bgcolor: 'white', color: 'var(--sk-hover)', fontWeight: 'bold' }} startIcon={<PersonAddIcon />} component={RouterLink} to="/dashboard/users">
                         {t("Add User", "إضافة مستخدم")}
                     </Button>
                     <Button variant="outlined" sx={{ borderColor: 'white', color: 'white', '&:hover': { borderColor: 'white', bgcolor: 'rgba(255,255,255,0.1)' } }} startIcon={<AssignmentIcon />} component={RouterLink} to="/dashboard/audit-logs">
@@ -139,7 +140,7 @@ export const AdminDashboard = ({ user }) => {
             {/* KPI Row */}
             <Grid container spacing={2} sx={{ mb: 3 }}>
                 {[
-                    { title: t("Total Patients", "إجمالي المرضى"),        value: generalStats?.totalPatients,       icon: <PeopleIcon />,              color: '#2D9596' },
+                    { title: t("Total Patients", "إجمالي المرضى"),        value: generalStats?.totalPatients,       icon: <PeopleIcon />,              color: tokens.primary.main },
                     { title: t("Active Staff", "الموظفون النشطون"),           value: activeStaff,                       icon: <GroupIcon />,               color: '#1976d2' },
                     { title: t("Appointments in Range", "المواعيد خلال الفترة"),  value: generalStats?.appointmentsInRange, icon: <CalendarTodayIcon />,        color: '#388e3c' },
                     { title: t("New Patients in Range", "المرضى الجدد خلال الفترة"),  value: generalStats?.newPatientsInRange,  icon: <TrendingUpIcon />,           color: '#7b1fa2' },

@@ -103,7 +103,7 @@ export const AppointmentsList = ({ appointments, onViewDetails }) => {
         <Box sx={{ position: 'relative' }}>
             <TableContainer component={Paper} elevation={0} sx={{ overflowX: 'auto', border: '1px solid', borderColor: 'divider' }}>
                 <Table>
-                    <TableHead sx={{ bgcolor: 'rgba(45, 149, 150, 0.05)' }}>
+                    <TableHead sx={{ bgcolor: 'rgba(53, 104, 84, 0.05)' }}>
                         <TableRow>
                             <TableCell padding="checkbox">
                                 <Tooltip title={allScheduledSelected ? t("Deselect all","إلغاء تحديد الكل") : t("Select all scheduled","تحديد كل المواعيد المجدولة")}>

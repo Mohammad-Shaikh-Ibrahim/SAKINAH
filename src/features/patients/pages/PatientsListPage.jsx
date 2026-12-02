@@ -74,7 +74,7 @@ export const PatientsListPage = () => {
                 <title>{t("Patients | SAKINAH", "المرضى | سكينة")}</title>
             </Helmet>
 
-            <Alert severity="info" sx={{ mb: 3, borderRadius: 2, bgcolor: 'rgba(45, 149, 150, 0.05)', color: 'primary.main', border: '1px solid', borderColor: 'primary.light' }}>
+            <Alert severity="info" sx={{ mb: 3, borderRadius: 2, bgcolor: 'rgba(53, 104, 84, 0.05)', color: 'primary.main', border: '1px solid', borderColor: 'primary.light' }}>
                 {user?.fullName && <><bdi>{user.fullName}</bdi>{t(", welcome back. ", "، أهلًا بعودتك. ")}</>}{t("Demo workspace. Use fictional patient data only.", "مساحة عمل تجريبية. استخدم بيانات مرضى وهمية فقط.")}
             </Alert>
 

@@ -1,3 +1,4 @@
+import { tokens } from '@/shared/theme/theme';
 import { appointmentDate, appointmentTime, appointmentStatus, appointmentType } from './appointmentLocale';
 import { useLocale } from '@/shared/i18n';
 import React, { useState } from 'react';
@@ -102,7 +103,7 @@ export const AppointmentDetailsModal = ({ open, onClose, appointment, onEdit }) 
                         <InfoItem fullWidth>
                             <PatientCardWrapper elevation={0}>
                                 <Avatar
-                                    sx={{ bgcolor: '#2D9596', width: 48, height: 48 }}
+                                    sx={{ bgcolor: tokens.primary.main, width: 48, height: 48 }}
                                 >
                                     {appointment.patientName?.charAt(0) || 'P'}
                                 </Avatar>
@@ -134,7 +135,7 @@ export const AppointmentDetailsModal = ({ open, onClose, appointment, onEdit }) 
                                             mt: 0.5,
                                             textTransform: 'none',
                                             fontSize: '0.85rem',
-                                            color: '#2D9596',
+                                            color: tokens.primary.main,
                                             '&:hover': { bgcolor: 'transparent', textDecoration: 'underline' }
                                         }}
                                     >{t("View Full Record","عرض السجل الكامل")} </Button>
@@ -261,7 +262,7 @@ export const AppointmentDetailsModal = ({ open, onClose, appointment, onEdit }) 
                                     startIcon={<CheckCircleIcon />}
                                     onClick={() => handleStatusUpdate('completed')}
                                     loading={updateMutation.isPending}
-                                    sx={{ bgcolor: '#2D9596', '&:hover': { bgcolor: '#267D7E' } }}
+                                    sx={{ bgcolor: tokens.primary.main, '&:hover': { bgcolor: tokens.primary.dark } }}
                                 >{t("Mark Complete","تعيين كمكتمل")} </LoadingButton>
                             </>
                         )}

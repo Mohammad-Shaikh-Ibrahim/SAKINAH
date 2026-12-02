@@ -1,3 +1,4 @@
+import { tokens } from '@/shared/theme/theme';
 import { prescriptionDate, prescriptionValue } from './prescriptionLocale';
 import { useLocale } from '@/shared/i18n';
 import React from 'react';
@@ -19,13 +20,13 @@ export const PrescriptionPrintTemplate = React.forwardRef(({ prescription, patie
                 {t('DEMO ONLY — NOT A VALID PRESCRIPTION', 'نموذج تجريبي فقط — غير صالح كوصفة طبية')}
             </Typography>
             {/* Header */}
-            <Box sx={{ borderBottom: '2px solid #2D9596', pb: 2, mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+            <Box sx={{ borderBottom: '2px solid var(--sk-primary)', pb: 2, mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                 <Box>
                     <Typography
                         variant="h4"
                         sx={{
                             fontWeight: "bold",
-                            color: "#2D9596"
+                            color: "var(--sk-primary)"
                         }}>{t("SAKINAH CLINIC","عيادة سكينة")}</Typography>
                 </Box>
                 <Box sx={{ textAlign: 'end' }}>
@@ -61,7 +62,7 @@ export const PrescriptionPrintTemplate = React.forwardRef(({ prescription, patie
 
             {/* Rx Body */}
             <Box sx={{ minHeight: '400px' }}>
-                <Typography variant="h3" sx={{ fontFamily: 'serif', fontStyle: 'italic', color: '#2D9596', mb: 2 }}>{t("Rx","وصفة")}</Typography>
+                <Typography variant="h3" sx={{ fontFamily: 'serif', fontStyle: 'italic', color: tokens.primary.main, mb: 2 }}>{t("Rx","وصفة")}</Typography>
 
                 {(prescription.medications || []).map((med, index) => (
                     <Box key={med.id || index} sx={{ mb: 4, borderInlineStart: '4px solid #eee', paddingInlineStart: 2 }}>

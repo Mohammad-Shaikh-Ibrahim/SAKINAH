@@ -1,3 +1,4 @@
+import { tokens } from '@/shared/theme/theme';
 import { useLocale } from '@/shared/i18n';
 import React, { useState } from 'react';
 import { Autocomplete, TextField, CircularProgress, Box, Typography, Avatar } from '@mui/material';
@@ -66,7 +67,7 @@ export const PatientSearch = ({ onSelect, error, helperText, disabled }) => {
             renderOption={({ key, ...props }, option) => (
                 <li key={key ?? option.id} {...props}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, py: 0.5 }}>
-                        <Avatar sx={{ width: 32, height: 32, bgcolor: '#2D9596', fontSize: '0.875rem' }}>
+                        <Avatar sx={{ width: 32, height: 32, bgcolor: tokens.primary.main, fontSize: '0.875rem' }}>
                             {String(option.firstName || '').charAt(0)}{String(option.lastName || '').charAt(0)}
                         </Avatar>
                         <Box>

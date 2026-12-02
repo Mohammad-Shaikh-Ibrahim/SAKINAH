@@ -1,3 +1,4 @@
+import { tokens } from '@/shared/theme/theme';
 import { appointmentDate, appointmentTime, appointmentStatus } from '../components/appointmentLocale';
 import { useLocale } from '@/shared/i18n';
 import React, { useMemo, useState } from 'react';
@@ -174,7 +175,7 @@ export const WaitingRoomPage = () => {
                     { label: t("Waiting","قيد الانتظار"),   value: waiting,  color: '#f57c00', icon: <HourglassEmptyIcon /> },
                     { label: t("Seen","تمت المعاينة"),      value: seen,     color: '#388e3c', icon: <CheckCircleOutlineIcon /> },
                     { label: t("No Shows","حالات عدم الحضور"),  value: noShows,  color: '#d32f2f', icon: <PersonOffIcon /> },
-                    { label: t("Total","الإجمالي"),     value: todayApts.length, color: '#2D9596', icon: null },
+                    { label: t("Total","الإجمالي"),     value: todayApts.length, color: tokens.primary.main, icon: null },
                 ].map(({ label, value, color, icon }) => (
                     <Paper key={label} elevation={0} sx={{ p: 2, borderRadius: 3, border: '1px solid', borderColor: 'divider', minWidth: 120 }}>
                         <Stack direction="row" spacing={1.5} sx={{

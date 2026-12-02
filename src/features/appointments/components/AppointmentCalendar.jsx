@@ -29,11 +29,14 @@ const StyledCalendarWrapper = styled(Box)`
   border-radius: 12px;
   box-shadow: 0 4px 20px rgba(0,0,0,0.05);
 
-  .rbc-toolbar { gap: 0.5rem; }
-  @media (max-width: 600px) {
-    .rbc-toolbar-label { order: -1; flex-basis: 100%; }
-    .rbc-toolbar .rbc-btn-group { display: flex; flex-wrap: wrap; gap: 0.15rem; }
-    .rbc-toolbar .rbc-btn-group button { padding: 0.25rem 0.4rem; margin: 0; }
+  border: 1px solid ${p => p.theme.palette.divider};
+  .rbc-toolbar { gap: 12px; margin-block-end: 16px; }
+  .rbc-toolbar .rbc-btn-group { display: flex; gap: 3px; padding: 3px; background: ${p => p.theme.palette.action.hover}; border-radius: 10px; }
+  .rbc-toolbar .rbc-btn-group button { margin: 0; padding: 6px 10px; min-height: 36px; border: 0; border-radius: 7px; }
+  @media (max-width: 720px) {
+    .rbc-toolbar { display: grid; justify-items: stretch; grid-template-columns: minmax(0,1fr); gap: 6px; }
+    .rbc-toolbar-label { grid-row: 1; text-align: start; padding: 0 0 4px; }
+    .rbc-toolbar .rbc-btn-group button { flex: 1; padding-inline: 3px; }
     .rbc-header, .rbc-event-content { font-size: 0.72rem; }
     .rbc-event { padding-inline: 0.15rem; }
   }
@@ -99,7 +102,7 @@ const StyledCalendarWrapper = styled(Box)`
   .rbc-today {
     background-color: ${props => props.theme.palette.mode === 'dark'
       ? 'rgba(78, 205, 196, 0.08)'
-      : 'rgba(45, 149, 150, 0.05)'};
+      : 'rgba(53, 104, 84, 0.05)'};
   }
 
   .rbc-agenda-date-cell,
@@ -118,7 +121,7 @@ const StyledCalendarWrapper = styled(Box)`
   }
 
   .rbc-selected {
-    background-color: #2D9596 !important;
+    background-color: var(--sk-primary) !important;
   }
 
   .rbc-toolbar-label {
@@ -127,21 +130,14 @@ const StyledCalendarWrapper = styled(Box)`
     color: ${props => props.theme.palette.primary.main};
   }
 
-  .rbc-btn-group button {
-    color: ${props => props.theme.palette.primary.main};
-    border: 1px solid ${props => props.theme.palette.primary.main};
-    border-radius: 20px;
-    margin: 0 2px;
-    padding: 6px 15px;
+  .rbc-toolbar .rbc-btn-group button {
+    color: ${p => p.theme.palette.text.primary};
+    background: transparent;
     font-weight: 600;
-    &:hover {
-      background-color: rgba(45, 149, 150, 0.1);
-    }
-    &.rbc-active {
-      background-color: #2D9596;
-      color: white;
-      box-shadow: none;
-    }
+    &:hover { background: ${p => p.theme.palette.action.selected}; }
+    &.rbc-active { background: ${p => p.theme.palette.primary.main}; color: ${p => p.theme.palette.primary.contrastText}; box-shadow: none; }
+    &.rbc-active:hover { background: ${p => p.theme.palette.primary.dark}; }
+    &:focus-visible { outline: 2px solid ${p => p.theme.palette.primary.main}; outline-offset: 1px; }
   }
 `;
 

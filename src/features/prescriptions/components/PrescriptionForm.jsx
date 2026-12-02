@@ -1,3 +1,4 @@
+import { tokens } from '@/shared/theme/theme';
 import { prescriptionValue } from './prescriptionLocale';
 import { useLocale } from '@/shared/i18n';
 import React from 'react';
@@ -131,7 +132,7 @@ export const PrescriptionForm = ({
                     />
                     {selectedPatient && (
                         <Box sx={{ mt: 2, p: 2, bgcolor: 'action.hover', borderRadius: 1, border: '1px solid', borderColor: 'warning.light', display: 'flex', alignItems: 'center', gap: 2 }}>
-                            <Avatar sx={{ bgcolor: '#2D9596' }}>
+                            <Avatar sx={{ bgcolor: tokens.primary.main }}>
                                 {String(selectedPatient.firstName || '').charAt(0)}
                                 {String(selectedPatient.lastName || '').charAt(0)}
                             </Avatar>
@@ -196,7 +197,7 @@ export const PrescriptionForm = ({
                             frequency: '', route: '', duration: '',
                             quantity: '', refills: 0, instructions: ''
                         })}
-                        sx={{ bgcolor: '#2D9596', '&:hover': { bgcolor: '#267D7E' } }}
+                        sx={{ bgcolor: tokens.primary.main, '&:hover': { bgcolor: tokens.primary.dark } }}
                     >{t("Add Medication","إضافة دواء")} </Button>
                 </Box>
 
@@ -363,7 +364,7 @@ export const PrescriptionForm = ({
                     disabled={isSubmitting}
                     startIcon={isSubmitting ? <CircularProgress size={20} color="inherit" /> : <SaveIcon />}
                     size="large"
-                    sx={{ bgcolor: '#2D9596', '&:hover': { bgcolor: '#267D7E' }, px: 4 }}
+                    sx={{ bgcolor: tokens.primary.main, '&:hover': { bgcolor: tokens.primary.dark }, px: 4 }}
                 >
                     {isSubmitting ? t("Saving...","جارٍ الحفظ…") : t("Save Prescription","حفظ الوصفة")}
                 </Button>

@@ -1,3 +1,4 @@
+import { tokens } from '@/shared/theme/theme';
 import { useLocale } from '@/shared/i18n';
 import React from 'react';
 import { Grid, Paper, Typography, Box, Stack, useTheme } from '@mui/material';
@@ -77,7 +78,7 @@ export const StatsOverview = ({ stats }) => {
             title: t("Total Patients", "إجمالي المرضى"),
             value: stats.totalPatients,
             icon: PeopleIcon,
-            color: '#2D9596',
+            color: tokens.primary.main,
         },
         {
             title: t("Today's Appointments", "مواعيد اليوم"),

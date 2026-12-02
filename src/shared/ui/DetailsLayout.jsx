@@ -49,7 +49,7 @@ export const StatusBadge = styled(Chip)`
 export const PatientCardWrapper = styled(Paper)`
   padding: 16px;
   background-color: #f8fcfc !important;
-  border: 1px solid rgba(45, 149, 150, 0.1) !important;
+  border: 1px solid rgba(53, 104, 84, 0.1) !important;
   border-radius: 12px !important;
   display: flex;
   align-items: center;

@@ -25,12 +25,12 @@ export const tokens = {
     success: '#287452',
     warning: '#91630d',
     error: '#a6383a',
-    info: '#2b5c8a',
+    info: '#4b6657',
   },
   dark: {
-    primary: { main: '#4ecdc4', light: '#80cbc4', dark: '#00897b', contrastText: '#001a1a' },
-    background: { default: '#0a1929', paper: '#0d2137' },
-    text: { primary: '#cce8ff', secondary: '#6ba3be' },
+    primary: { main: '#a7c8ad', light: '#c9dfcc', dark: '#759c80', contrastText: '#17271d' },
+    background: { default: '#16221b', paper: '#203027' },
+    text: { primary: '#e7efe6', secondary: '#b1c5b6' },
   },
 };
 
@@ -66,10 +66,14 @@ export const createAppTheme = (mode = 'light', direction = 'ltr') =>
       error: { main: tokens.status.error },
       info: { main: tokens.status.info },
       ...(mode === 'dark' && {
-        divider: 'rgba(78, 205, 196, 0.12)',
+        divider: 'rgba(167, 200, 173, 0.12)',
       }),
     },
     components: {
+      MuiToggleButton: { styleOverrides: { root: ({ theme }) => ({
+        '&.Mui-selected': { backgroundColor: theme.palette.primary.main, color: theme.palette.primary.contrastText },
+        '&.Mui-selected:hover': { backgroundColor: theme.palette.primary.dark },
+      }) } },
       MuiButton: {
         styleOverrides: {
           root: { textTransform: 'none', fontWeight: 700, borderRadius: '8px' },
@@ -83,7 +87,7 @@ export const createAppTheme = (mode = 'light', direction = 'ltr') =>
               : '0px 3px 18px rgba(32, 73, 63, 0.055)',
             ...(mode === 'dark' && {
               backgroundImage: 'none',
-              border: '1px solid rgba(78, 205, 196, 0.08)',
+              border: '1px solid rgba(167, 200, 173, 0.08)',
             }),
           },
         },
@@ -91,14 +95,14 @@ export const createAppTheme = (mode = 'light', direction = 'ltr') =>
       MuiAppBar: {
         styleOverrides: {
           root: mode === 'dark' ? {
-            backgroundColor: '#0d2137',
-            borderBottom: '1px solid rgba(78, 205, 196, 0.12)',
+            backgroundColor: '#203027',
+            borderBottom: '1px solid rgba(167, 200, 173, 0.12)',
           } : {},
         },
       },
       MuiTableCell: {
         styleOverrides: {
-          root: mode === 'dark' ? { borderBottomColor: 'rgba(78, 205, 196, 0.08)' } : {},
+          root: mode === 'dark' ? { borderBottomColor: 'rgba(167, 200, 173, 0.08)' } : {},
         },
       },
       MuiInputBase: {
@@ -108,25 +112,28 @@ export const createAppTheme = (mode = 'light', direction = 'ltr') =>
       },
       MuiOutlinedInput: {
         styleOverrides: {
-          notchedOutline: mode === 'dark' ? { borderColor: 'rgba(78, 205, 196, 0.2)' } : {},
+          notchedOutline: mode === 'dark' ? { borderColor: 'rgba(167, 200, 173, 0.2)' } : {},
         },
       },
       MuiChip: {
         styleOverrides: {
-          root: mode === 'dark' ? { borderColor: 'rgba(78, 205, 196, 0.2)' } : {},
+          root: mode === 'dark' ? { borderColor: 'rgba(167, 200, 173, 0.2)' } : {},
         },
       },
       MuiCssBaseline: {
-        styleOverrides: mode === 'dark' ? {
+        styleOverrides: {
+          ':root': { '--sk-primary': tokens.primary.main, '--sk-hover': tokens.primary.dark },
+          ...(mode === 'dark' ? {
           body: {
-            backgroundColor: '#0a1929',
+            backgroundColor: '#16221b',
             color: tokens.dark.text.primary,
-            scrollbarColor: '#4ecdc4 #0d2137',
+            scrollbarColor: '#a7c8ad #203027',
             '&::-webkit-scrollbar': { width: '8px' },
-            '&::-webkit-scrollbar-track': { background: '#0d2137' },
-            '&::-webkit-scrollbar-thumb': { background: '#2a7a7a', borderRadius: '4px' },
+            '&::-webkit-scrollbar-track': { background: '#203027' },
+            '&::-webkit-scrollbar-thumb': { background: '#587562', borderRadius: '4px' },
           },
-        } : {},
+        } : {}),
+        },
       },
     },
   });

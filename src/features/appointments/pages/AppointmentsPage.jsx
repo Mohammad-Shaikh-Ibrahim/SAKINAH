@@ -1,3 +1,4 @@
+import { tokens } from '@/shared/theme/theme';
 import { useLocale } from '@/shared/i18n';
 import { useState, useMemo } from 'react';
 import {
@@ -118,11 +119,11 @@ export const AppointmentsPage = () => {
                             startIcon={<AddIcon />}
                             onClick={() => { setSelectedAppointment(null); setSelectedSlot(null); setIsFormOpen(true); }}
                             sx={{
-                                height: 40,
+                                minHeight: 42,
                                 px: 3,
-                                borderRadius: '20px',
-                                bgcolor: '#2D9596',
-                                '&:hover': { bgcolor: '#267D7E' }
+                                borderRadius: '8px',
+                                bgcolor: tokens.primary.main,
+                                '&:hover': { bgcolor: tokens.primary.dark }
                             }}
                         >{t("Book Appointment","حجز موعد")} </Button>
                     </PermissionGuard>

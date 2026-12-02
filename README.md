@@ -1,11 +1,27 @@
-# Sakinah · سكينة
+# SAKINAH · سكينة
 
-A bilingual, responsive demonstration of a clinic workspace. The public build
-is for **fictional data only**. It is not secure record storage, an actual
-identity system, or a clinical decision tool.
+[Open the clinic demo · افتح النسخة التجريبية](https://mohammad-shaikh-ibrahim.github.io/SAKINAH/) · [Documentation · دليل المشروع](docs/README.md)
 
-سكينة عرض تجريبي لمساحة عمل عيادة بالعربية والإنجليزية. استخدم بيانات افتراضية
-فقط. لا تخزّن فيه معلومات مرضى حقيقية ولا تعتمد عليه لاتخاذ قرار سريري.
+Explore a clinic day from a sample staff role. Switch between English and Arabic, view the appointment calendar and waiting room, and explore patient records and prescription screens. This responsive frontend runs on fictional browser-local data. It has no backend or real authentication. Use fictional information only.
+
+اختر دورًا تجريبيًا لتصفّح جدول المواعيد وغرفة الانتظار وسجلات المرضى وشاشات الوصفات. تدعم الواجهة العربية من اليمين إلى اليسار والإنجليزية. تعمل ببيانات افتراضية محليّة في المتصفح، دون خادم أو مصادقة حقيقية.
+
+## Frontend stack · تقنيات الواجهة
+
+| Purpose | Pinned dependency |
+| --- | --- |
+| UI and routing | React 19.3.1, React Router DOM 7.18.7, Material UI 9.6.0 |
+| State and queries | Redux Toolkit 2.16.0, TanStack React Query 5.108.4 |
+| Calendar | React Big Calendar 1.20.0, date-fns 4.4.0 |
+| Build and browser tests | Vite 8.4.1, Playwright Test 1.65.2 |
+
+See [package.json](package.json) and the [lockfile](package-lock.json) for the full dependency list.
+
+## Backend (planned) · الخادم المخطّط
+
+The plan uses Python with FastAPI and PostgreSQL. FastAPI generates the OpenAPI schema, and Swagger UI displays it interactively. Authentication verifies identity. Role-based authorization limits what each signed-in user may access or change.
+
+الخطة تعتمد Python وFastAPI وPostgreSQL. يولّد FastAPI مواصفة OpenAPI وتعرضها Swagger UI تفاعليًا. تثبت المصادقة الهوية ويحدّد التفويض حسب الدور صلاحيات المستخدم. [Read the backend plan · خطة التنفيذ](docs/BACKEND_PLAN.md)
 
 ## Run | التشغيل
 

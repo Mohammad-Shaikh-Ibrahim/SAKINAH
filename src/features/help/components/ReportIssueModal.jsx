@@ -1,3 +1,4 @@
+import { tokens } from '@/shared/theme/theme';
 import { useLocale } from '@/shared/i18n';
 import React, { useState } from 'react';
 import {
@@ -163,7 +164,7 @@ export const ReportIssueModal = ({ open, onClose, preselectedType = null }) => {
 
             <DialogActions sx={{ px: 3, py: 2, gap: 1 }}>
                 {submitted ? (
-                    <Button variant="contained" onClick={handleClose} sx={{ bgcolor: '#2D9596', '&:hover': { bgcolor: '#267D7E' } }}>
+                    <Button variant="contained" onClick={handleClose} sx={{ bgcolor: tokens.primary.main, '&:hover': { bgcolor: tokens.primary.dark } }}>
                         {t("Close", "إغلاق")}
                     </Button>
                 ) : (

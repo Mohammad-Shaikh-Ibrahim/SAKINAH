@@ -1,3 +1,4 @@
+import { tokens } from '@/shared/theme/theme';
 import { documentCategory } from './documentLocale';
 import { useLocale } from '@/shared/i18n';
 import React, { useState, useRef, useId } from 'react';
@@ -194,7 +195,7 @@ export const DocumentUpload = ({ patientId, onSuccess, onCancel }) => {
                     startIcon={uploadMutation.isPending ? <CircularProgress size={16} color="inherit" /> : <CloudUploadIcon />}
                     onClick={handleSubmit}
                     disabled={!files.length || uploadMutation.isPending}
-                    sx={{ bgcolor: '#2D9596', '&:hover': { bgcolor: '#267D7E' } }}
+                    sx={{ bgcolor: tokens.primary.main, '&:hover': { bgcolor: tokens.primary.dark } }}
                 >
                     {uploadMutation.isPending
                         ? t("Uploading...", "جارٍ الرفع…")

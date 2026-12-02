@@ -1,3 +1,4 @@
+import { tokens } from '@/shared/theme/theme';
 import { appointmentStatus, displayDate } from '../dashboardLabels';
 import { useLocale } from '@/shared/i18n';
 import React, { useMemo } from 'react';
@@ -49,7 +50,7 @@ export const ReceptionistDashboard = ({ user }) => {
     const weekCompleted = useMemo(() => weekApts.filter(a => a.status === 'completed').length, [weekApts]);
 
     const kpis = [
-        { title: t("Today's Appointments", "مواعيد اليوم"), value: aptsLoading ? null : totalToday, icon: <CalendarTodayIcon />,      color: '#2D9596' },
+        { title: t("Today's Appointments", "مواعيد اليوم"), value: aptsLoading ? null : totalToday, icon: <CalendarTodayIcon />,      color: tokens.primary.main },
         { title: t("Checked In", "تم تسجيل الوصول"),           value: aptsLoading ? null : checkedIn,  icon: <CheckCircleOutlineIcon />, color: '#388e3c' },
         { title: t("Waiting", "في الانتظار"),              value: aptsLoading ? null : waiting,     icon: <HourglassEmptyIcon />,     color: '#f57c00' },
         { title: t("Cancellations Today", "الإلغاءات اليوم"),  value: aptsLoading ? null : cancelled,  icon: <CancelOutlinedIcon />,     color: '#d32f2f' },

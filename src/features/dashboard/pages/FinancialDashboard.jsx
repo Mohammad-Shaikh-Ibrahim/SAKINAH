@@ -1,3 +1,4 @@
+import { tokens } from '@/shared/theme/theme';
 import { appointmentType, datePreset, displayDate } from '../dashboardLabels';
 import { useLocale } from '@/shared/i18n';
 import React, { useState, useMemo } from 'react';
@@ -158,7 +159,7 @@ export const FinancialDashboard = () => {
                 {[
                     { title: t("Total Revenue", "إجمالي الإيرادات"),     value: isLoading ? null : fmt(totalRevenue), subtitle: `${startDate} → ${endDate}`, icon: <AttachMoneyIcon />,      color: '#388e3c' },
                     { title: t("Avg / Day", "المتوسط اليومي"),          value: isLoading ? null : fmt(avgPerDay),    subtitle: datePreset(preset, t),           icon: <TrendingUpIcon />,        color: '#1976d2' },
-                    { title: t("Completed Visits", "الزيارات المكتملة"),   value: isLoading ? null : completed.length,  subtitle: t(`of ${appointments.length} total`, `من أصل ${appointments.length}`), icon: <EventAvailableIcon />, color: '#2D9596' },
+                    { title: t("Completed Visits", "الزيارات المكتملة"),   value: isLoading ? null : completed.length,  subtitle: t(`of ${appointments.length} total`, `من أصل ${appointments.length}`), icon: <EventAvailableIcon />, color: tokens.primary.main },
                     { title: t("Completion Rate", "نسبة الإنجاز"),    value: isLoading ? null : `${completionRate}%`, subtitle: t("in period", "خلال الفترة"),             icon: <PercentIcon />,           color: '#7b1fa2' },
                 ].map(kpi => (
                     <Grid size={{ xs: 12, sm: 6, lg: 3 }} key={kpi.title}>

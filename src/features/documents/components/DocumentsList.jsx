@@ -1,3 +1,4 @@
+import { tokens } from '@/shared/theme/theme';
 import { documentCategory, documentDate } from './documentLocale';
 import { useLocale } from '@/shared/i18n';
 import React, { useState } from 'react';
@@ -137,7 +138,7 @@ export const DocumentsList = ({ patientId, onView }) => {
         }
     };
 
-    const allCategories = [{ id: 'all', name: 'All', color: '#2D9596' }, ...DOCUMENT_CATEGORIES];
+    const allCategories = [{ id: 'all', name: 'All', color: tokens.primary.main }, ...DOCUMENT_CATEGORIES];
 
     return (
         <Box>

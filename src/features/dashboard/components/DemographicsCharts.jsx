@@ -1,3 +1,4 @@
+import { tokens } from '@/shared/theme/theme';
 import { useLocale } from '@/shared/i18n';
 import React from 'react';
 import { Paper, Typography, Box, Grid } from '@mui/material';
@@ -19,7 +20,7 @@ export const DemographicsCharts = ({ data }) => {
         );
     }
 
-    const genderPalette = ['#2D9596', '#9ad0d3', '#0d4a4b'];
+    const genderPalette = [tokens.primary.main, '#9ad0d3', '#0d4a4b'];
     const genderLabels = {
         Male: t('Male', 'ذكر'), Female: t('Female', 'أنثى'),
         Other: t('Other', 'آخر'), Unknown: t('Unknown', 'غير معروف'),
@@ -65,7 +66,7 @@ export const DemographicsCharts = ({ data }) => {
                         <Box sx={{ height: 300, width: '100%' }}>
                             <BarChart
                                 xAxis={[{ id: 'barCategories', data: data.age.map(item => item.label.replace(/\d+/g, (value) => number.format(Number(value)))), scaleType: 'band' }]}
-                                series={[{ data: data.age.map(item => item.value), color: '#2D9596', label: t("Patients", "المرضى") }]}
+                                series={[{ data: data.age.map(item => item.value), color: tokens.primary.main, label: t("Patients", "المرضى") }]}
                                 height={250}
                                 margin={{ top: 10, bottom: 30, left: 40, right: 10 }}
                             />

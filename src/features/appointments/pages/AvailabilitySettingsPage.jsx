@@ -1,3 +1,4 @@
+import { tokens } from '@/shared/theme/theme';
 import { appointmentDate } from '../components/appointmentLocale';
 import { useLocale } from '@/shared/i18n';
 import React, { useEffect, useState } from 'react';
@@ -122,7 +123,7 @@ const TimeOffSection = () => {
                     startIcon={<AddIcon />}
                     onClick={handleAdd}
                     disabled={addMutation.isPending}
-                    sx={{ alignSelf: 'center', bgcolor: '#2D9596', '&:hover': { bgcolor: '#267D7E' } }}
+                    sx={{ alignSelf: 'center', bgcolor: tokens.primary.main, '&:hover': { bgcolor: tokens.primary.dark } }}
                 >{t("Add","إضافة")} </Button>
             </Box>
 
@@ -364,7 +365,7 @@ export const AvailabilitySettingsPage = () => {
                             type="submit"
                             startIcon={<SaveIcon />}
                             loading={updateMutation.isPending}
-                            sx={{ bgcolor: '#2D9596', '&:hover': { bgcolor: '#267D7E' } }}
+                            sx={{ bgcolor: tokens.primary.main, '&:hover': { bgcolor: tokens.primary.dark } }}
                         >{t("Save Changes","حفظ التعديلات")} </LoadingButton>
                     </Box>
                 </Paper>

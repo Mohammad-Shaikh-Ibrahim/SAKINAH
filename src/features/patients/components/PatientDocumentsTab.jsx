@@ -1,3 +1,4 @@
+import { tokens } from '@/shared/theme/theme';
 import { useLocale } from '@/shared/i18n';
 import React, { useState } from 'react';
 import {
@@ -39,7 +40,7 @@ export const PatientDocumentsTab = ({ patientId }) => {
                         variant="contained"
                         startIcon={<UploadFileIcon />}
                         onClick={() => setUploadOpen(true)}
-                        sx={{ bgcolor: '#2D9596', '&:hover': { bgcolor: '#267D7E' } }}
+                        sx={{ bgcolor: tokens.primary.main, '&:hover': { bgcolor: tokens.primary.dark } }}
                     >
                         {t("Upload Document", "رفع مستند")}
                     </Button>

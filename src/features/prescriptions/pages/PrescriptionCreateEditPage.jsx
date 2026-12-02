@@ -1,3 +1,4 @@
+import { tokens } from '@/shared/theme/theme';
 import { useLocale } from '@/shared/i18n';
 import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -66,7 +67,7 @@ export const PrescriptionCreateEditPage = () => {
 
                     {patient && (
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, ml: 5 }}>
-                            <Avatar sx={{ width: 32, height: 32, bgcolor: '#2D9596', fontSize: '0.875rem' }}>
+                            <Avatar sx={{ width: 32, height: 32, bgcolor: tokens.primary.main, fontSize: '0.875rem' }}>
                                 {String(patient.firstName || '').charAt(0)}{String(patient.lastName || '').charAt(0)}
                             </Avatar>
                             <Box>

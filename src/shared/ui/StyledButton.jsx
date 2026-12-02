@@ -17,27 +17,27 @@ export const StyledButton = styled.button.withConfig({
   font-family: inherit;
 
   ${(props) => props.variant === 'primary' ? `
-    background-color: #2D9596; // Premium Teal
+    background-color: var(--sk-primary);
     color: white;
-    box-shadow: 0 4px 14px 0 rgba(45, 149, 150, 0.39);
+    box-shadow: 0 4px 14px 0 rgba(53, 104, 84, 0.39);
     &:hover {
-      background-color: #267D7E;
-      box-shadow: 0 6px 20px rgba(45, 149, 150, 0.23);
+      background-color: var(--sk-hover);
+      box-shadow: 0 6px 20px rgba(53, 104, 84, 0.23);
       transform: translateY(-2px);
     }
   ` : props.variant === 'secondary' ? `
     background-color: white;
-    color: #2D9596;
-    border: 1px solid #2D9596;
+    color: var(--sk-primary);
+    border: 1px solid var(--sk-primary);
     &:hover {
-      background-color: rgba(45, 149, 150, 0.05);
+      background-color: rgba(53, 104, 84, 0.05);
       transform: translateY(-2px);
     }
   ` : `
     background-color: transparent;
     color: #444;
     &:hover {
-      color: #2D9596;
+      color: var(--sk-primary);
     }
   `}
 
