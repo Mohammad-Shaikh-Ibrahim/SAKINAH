@@ -12,7 +12,7 @@ export const InfoGrid = styled(Box)`
   }
 `;
 
-export const InfoItem = styled(Box)`
+export const InfoItem = styled(Box).withConfig({ shouldForwardProp: prop => prop !== 'fullWidth' })`
   display: flex;
   flex-direction: column;
   gap: 4px;

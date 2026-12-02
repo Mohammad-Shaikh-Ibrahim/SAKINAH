@@ -1,11 +1,12 @@
 import React from 'react';
+import { useLocale } from '@/shared/i18n';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
 import { Box, Typography, Button, Container, Paper } from '@mui/material';
 import HomeIcon from '@mui/icons-material/Home';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import RefreshIcon from '@mui/icons-material/Refresh';
-import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
+import HelpOutlineIcon from '@mui/icons-material/HelpOutlined';
 import { useNavigate } from 'react-router-dom';
 
 const ErrorContainer = styled(Container)`
@@ -59,6 +60,7 @@ export const ErrorLayout = ({
     isServer = false
 }) => {
     const navigate = useNavigate();
+    const { t } = useLocale();
 
     const handleRefresh = () => {
         window.location.reload();
@@ -71,7 +73,7 @@ export const ErrorLayout = ({
             </IconWrapper>
 
             <Typography variant="overline" color="primary" fontWeight="bold" letterSpacing={2}>
-                Error {code}
+                {t('Error', 'خطأ')} {code}
             </Typography>
 
             <ErrorTitle variant="h3" component="h1">
@@ -89,7 +91,7 @@ export const ErrorLayout = ({
                     onClick={() => navigate(-1)}
                     size="large"
                 >
-                    Go Back
+                    {t('Go back', 'العودة')}
                 </Button>
 
                 <Button
@@ -99,7 +101,7 @@ export const ErrorLayout = ({
                     size="large"
                     disableElevation
                 >
-                    Home
+                    {t('Home', 'الرئيسية')}
                 </Button>
 
                 {isServer && (
@@ -110,7 +112,7 @@ export const ErrorLayout = ({
                         onClick={handleRefresh}
                         size="large"
                     >
-                        Refresh
+                        {t('Refresh', 'تحديث الصفحة')}
                     </Button>
                 )}
 
@@ -120,7 +122,7 @@ export const ErrorLayout = ({
                     onClick={() => navigate('/dashboard/help')}
                     size="large"
                 >
-                    Get Help
+                    {t('Get help', 'المساعدة')}
                 </Button>
             </ActionButtons>
         </ErrorContainer>

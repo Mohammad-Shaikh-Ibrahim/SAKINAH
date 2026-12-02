@@ -1,3 +1,4 @@
+import { useLocale } from '@/shared/i18n';
 import React, { useState } from 'react';
 import {
     Dialog, DialogTitle, DialogContent, DialogActions,
@@ -12,15 +13,17 @@ import { useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { selectCurrentUser } from '../../auth/store/authSlice';
 import { useLogAction } from '../../users/hooks/useAuditLogs';
+import { roleName } from '../../users/model/displayLabels';
 
-const ISSUE_TYPES = [
-    { value: 'not_working', label: "Something isn't working" },
-    { value: 'access_denied', label: "I can't access a page" },
-    { value: 'wrong_data',   label: 'Data looks wrong' },
-    { value: 'other',        label: 'Other' },
+const issueTypes = (t) => [
+    { value: 'not_working', label: t("Something isn't working", 'ميزة لا تعمل') },
+    { value: 'access_denied', label: t("I can't access a page", 'لا أستطيع الوصول إلى صفحة') },
+    { value: 'wrong_data',   label: t('Data looks wrong', 'تبدو البيانات غير صحيحة') },
+    { value: 'other',        label: t('Other', 'أخرى') },
 ];
 
 export const ReportIssueModal = ({ open, onClose, preselectedType = null }) => {
+    const { t } = useLocale();
     const location = useLocation();
     const user = useSelector(selectCurrentUser);
     const logAction = useLogAction();
@@ -42,7 +45,7 @@ export const ReportIssueModal = ({ open, onClose, preselectedType = null }) => {
 
     const handleSubmit = async () => {
         if (!description.trim()) {
-            setDescriptionError('Please describe the issue before sending.');
+            setDescriptionError(t('Describe the issue before saving.', 'اشرح المشكلة قبل الحفظ.'));
             return;
         }
         setDescriptionError('');
@@ -67,17 +70,16 @@ export const ReportIssueModal = ({ open, onClose, preselectedType = null }) => {
             });
             setSubmitted(true);
         } catch {
-            // Still show success — the log write is best-effort
-            setSubmitted(true);
+            setDescriptionError(t('The local demo report could not be saved. Try again.', 'تعذّر حفظ البلاغ التجريبي محليًا. حاول مرة أخرى.'));
         }
     };
 
     return (
-        <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
-            <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 1, pb: 1 }}>
+        <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth aria-labelledby="sakinah-report-title">
+            <DialogTitle id="sakinah-report-title" sx={{ display: 'flex', alignItems: 'center', gap: 1, pb: 1 }}>
                 <BugReportIcon sx={{ color: '#f57c00' }} />
-                <Box sx={{ flexGrow: 1 }}>Report an Issue</Box>
-                <IconButton size="small" onClick={handleClose} disabled={logAction.isPending}>
+                <Box sx={{ flexGrow: 1 }}>{t("Report an Issue", "الإبلاغ عن مشكلة")}</Box>
+                <IconButton aria-label={t("Close", "إغلاق")} size="small" onClick={handleClose} disabled={logAction.isPending}>
                     <CloseIcon fontSize="small" />
                 </IconButton>
             </DialogTitle>
@@ -86,25 +88,26 @@ export const ReportIssueModal = ({ open, onClose, preselectedType = null }) => {
                 <Collapse in={submitted}>
                     <Box sx={{ textAlign: 'center', py: 3 }}>
                         <CheckCircleIcon sx={{ fontSize: 56, color: 'success.main', mb: 1 }} />
-                        <Typography variant="h6" fontWeight={700} gutterBottom>
-                            Report Sent
+                        <Typography variant="h6" sx={{ fontWeight: 700 }}  gutterBottom>
+                            {t("Report Sent", "تم حفظ البلاغ")}
                         </Typography>
                         <Typography variant="body2" color="text.secondary">
-                            Your administrator has been notified. Thank you for helping improve SAKINAH.
+                            {t("Your administrator has been notified. Thank you for helping improve SAKINAH.", "حُفظ البلاغ في سجل التدقيق التجريبي على هذا المتصفح فقط.")}
                         </Typography>
                     </Box>
                 </Collapse>
 
                 <Collapse in={!submitted}>
+                    <Alert severity="warning" sx={{ mb: 2 }}>{t("Use fictional information only. This report stays on this device.", "استخدم معلومات وهمية فقط. يبقى البلاغ على هذا الجهاز.")}</Alert>
                     <FormControl fullWidth sx={{ mb: 3 }}>
-                        <FormLabel sx={{ fontWeight: 600, mb: 1, color: 'text.primary' }}>
-                            What type of issue?
+                        <FormLabel id="sakinah-report-type" sx={{ fontWeight: 600, mb: 1, color: 'text.primary' }}>
+                            {t("What type of issue?", "ما نوع المشكلة؟")}
                         </FormLabel>
-                        <RadioGroup
+                        <RadioGroup aria-labelledby="sakinah-report-type"
                             value={issueType}
                             onChange={(e) => setIssueType(e.target.value)}
                         >
-                            {ISSUE_TYPES.map(({ value, label }) => (
+                            {issueTypes(t).map(({ value, label }) => (
                                 <FormControlLabel
                                     key={value}
                                     value={value}
@@ -116,7 +119,7 @@ export const ReportIssueModal = ({ open, onClose, preselectedType = null }) => {
                     </FormControl>
 
                     <TextField
-                        label="Describe the issue *"
+                        label={t("Describe the issue *", "اشرح المشكلة *")}
                         multiline
                         rows={4}
                         fullWidth
@@ -125,7 +128,7 @@ export const ReportIssueModal = ({ open, onClose, preselectedType = null }) => {
                             setDescription(e.target.value);
                             if (descriptionError) setDescriptionError('');
                         }}
-                        placeholder="Tell us what happened and what you expected to happen instead…"
+                        placeholder={t("Tell us what happened and what you expected to happen instead…", "اشرح ما حدث وما كنت تتوقع حدوثه…")}
                         error={!!descriptionError}
                         helperText={descriptionError}
                         sx={{ mb: 2.5 }}
@@ -134,7 +137,7 @@ export const ReportIssueModal = ({ open, onClose, preselectedType = null }) => {
                     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                             <Typography variant="caption" color="text.secondary">
-                                Page where it happened (auto-filled):
+                                {t("Page where it happened (auto-filled):", "الصفحة التي حدثت فيها المشكلة (تلقائيًا):")}
                             </Typography>
                             <Chip
                                 label={location.pathname}
@@ -145,10 +148,10 @@ export const ReportIssueModal = ({ open, onClose, preselectedType = null }) => {
                         </Box>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                             <Typography variant="caption" color="text.secondary">
-                                Your role (auto-filled):
+                                {t("Your role (auto-filled):", "دورك (تلقائيًا):")}
                             </Typography>
                             <Chip
-                                label={user?.role ?? '—'}
+                                label={roleName(user?.role, t)}
                                 size="small"
                                 variant="outlined"
                                 sx={{ textTransform: 'capitalize', fontSize: '0.7rem' }}
@@ -161,12 +164,12 @@ export const ReportIssueModal = ({ open, onClose, preselectedType = null }) => {
             <DialogActions sx={{ px: 3, py: 2, gap: 1 }}>
                 {submitted ? (
                     <Button variant="contained" onClick={handleClose} sx={{ bgcolor: '#2D9596', '&:hover': { bgcolor: '#267D7E' } }}>
-                        Close
+                        {t("Close", "إغلاق")}
                     </Button>
                 ) : (
                     <>
                         <Button variant="outlined" onClick={handleClose} disabled={logAction.isPending}>
-                            Cancel
+                            {t("Cancel", "إلغاء")}
                         </Button>
                         <Button
                             variant="contained"
@@ -174,7 +177,7 @@ export const ReportIssueModal = ({ open, onClose, preselectedType = null }) => {
                             disabled={logAction.isPending}
                             sx={{ bgcolor: '#f57c00', '&:hover': { bgcolor: '#e65100' } }}
                         >
-                            {logAction.isPending ? 'Sending…' : 'Send Report →'}
+                            {logAction.isPending ? t("Sending…", "جارٍ الحفظ…") : t("Send Report →", "حفظ البلاغ")}
                         </Button>
                     </>
                 )}

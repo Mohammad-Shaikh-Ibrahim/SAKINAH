@@ -1,4 +1,4 @@
-export { default as PermissionGuard, withPermission, RoleGuard } from './PermissionGuard';
+export { default as PermissionGuard, RoleGuard } from './PermissionGuard';
 export { default as RoleBadge, RoleIndicator, StatusBadge } from './RoleBadge';
 export { default as UserFormModal } from './UserFormModal';
 export { default as ChangePasswordModal } from './ChangePasswordModal';

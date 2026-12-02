@@ -59,7 +59,8 @@ class LocalStorageUsersRepository {
 
     _sanitizeUser(user) {
         if (!user) return null;
-        const { password, ...safeUser } = user;
+        const safeUser = { ...user };
+        delete safeUser.password;
         return safeUser;
     }
 
@@ -709,7 +710,7 @@ class LocalStorageUsersRepository {
         return { id: accessId, success: true };
     }
 
-    async getPatientAccessList(patientId, doctorId) {
+    async getPatientAccessList(patientId, _doctorId) {
         await delay(300);
         const accessList = this._getPatientAccess();
         const users = this._getUsers();

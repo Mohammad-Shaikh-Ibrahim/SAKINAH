@@ -1,3 +1,4 @@
+import { useLocale } from '@/shared/i18n';
 import React, { useState } from 'react';
 import {
     Box, Typography, Button, Dialog, DialogTitle, DialogContent, Divider,
@@ -9,11 +10,11 @@ import {
     DocumentViewerModal,
     documentsRepository
 } from '../../documents';
-import { formatDate } from '../../../shared/utils/dateUtils';
 import { PermissionGuard } from '../../users';
 import { useSelector } from 'react-redux';
 
 export const PatientDocumentsTab = ({ patientId }) => {
+    const { t } = useLocale();
     const [uploadOpen, setUploadOpen] = useState(false);
     const [viewingDocId, setViewingDocId] = useState(null);
     const { user } = useSelector((state) => state.auth);
@@ -32,7 +33,7 @@ export const PatientDocumentsTab = ({ patientId }) => {
         <Box>
             {/* Tab Header */}
             <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
-                <Typography variant="h6" fontWeight="bold">Patient Documents</Typography>
+                <Typography variant="h6" fontWeight="bold">{t("Patient Documents", "مستندات المريض")}</Typography>
                 <PermissionGuard permission="documents.create">
                     <Button
                         variant="contained"
@@ -40,7 +41,7 @@ export const PatientDocumentsTab = ({ patientId }) => {
                         onClick={() => setUploadOpen(true)}
                         sx={{ bgcolor: '#2D9596', '&:hover': { bgcolor: '#267D7E' } }}
                     >
-                        Upload Document
+                        {t("Upload Document", "رفع مستند")}
                     </Button>
                 </PermissionGuard>
             </Box>
@@ -51,7 +52,7 @@ export const PatientDocumentsTab = ({ patientId }) => {
 
             {/* Upload Dialog */}
             <Dialog open={uploadOpen} onClose={() => setUploadOpen(false)} maxWidth="sm" fullWidth>
-                <DialogTitle sx={{ fontWeight: 'bold', pb: 1 }}>Upload Document</DialogTitle>
+                <DialogTitle sx={{ fontWeight: 'bold', pb: 1 }}>{t("Upload Document", "رفع مستند")}</DialogTitle>
                 <DialogContent>
                     <DocumentUpload
                         patientId={patientId}

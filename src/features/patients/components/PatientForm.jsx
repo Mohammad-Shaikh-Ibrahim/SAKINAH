@@ -1,8 +1,9 @@
+import { useLocale } from '@/shared/i18n';
 import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { useForm, useFieldArray, Controller } from 'react-hook-form';
 import {
-    Box,
+    Alert, Box,
     Typography,
     TextField,
     Button,
@@ -20,7 +21,7 @@ import PersonIcon from '@mui/icons-material/Person';
 import MedicalServicesIcon from '@mui/icons-material/MedicalServices';
 import MonitorHeartIcon from '@mui/icons-material/MonitorHeart';
 import CoronavirusIcon from '@mui/icons-material/Coronavirus';
-import { LoadingButton } from '@mui/lab';
+import { Button as LoadingButton } from '@mui/material';
 
 import { useNavigate } from 'react-router-dom';
 import { ConfirmModal } from '../../../shared/ui/ConfirmModal';
@@ -54,12 +55,14 @@ const SectionHeader = ({ icon: Icon, title }) => (
 );
 
 export const PatientForm = ({ defaultValues: initialValues, onSubmit, isSubmitting, isEditMode }) => {
+    const { t } = useLocale();
     const navigate = useNavigate();
     const { control, handleSubmit, reset, formState: { errors, isDirty } } = useForm({
         defaultValues: initialValues || defaultValues,
         mode: 'onBlur',
     });
 
+    const [saveFailed, setSaveFailed] = useState(false);
     const [modalConfig, setModalConfig] = useState({
         open: false,
         title: '',
@@ -85,8 +88,8 @@ export const PatientForm = ({ defaultValues: initialValues, onSubmit, isSubmitti
         }
         setModalConfig({
             open: true,
-            title: 'Discard Changes',
-            message: 'Are you sure you want to reset the form? All unsaved changes will be lost.',
+            title: t("Discard Changes", "تجاهل التغييرات"),
+            message: t("Are you sure you want to reset the form? All unsaved changes will be lost.", "هل تريد إعادة ضبط النموذج؟ ستفقد التغييرات غير المحفوظة."),
             onConfirm: () => {
                 reset();
                 setModalConfig(prev => ({ ...prev, open: false }));
@@ -101,30 +104,42 @@ export const PatientForm = ({ defaultValues: initialValues, onSubmit, isSubmitti
         }
         setModalConfig({
             open: true,
-            title: 'Discard Changes',
-            message: 'You have unsaved changes. Are you sure you want to quit editing?',
+            title: t("Discard Changes", "تجاهل التغييرات"),
+            message: t("You have unsaved changes. Are you sure you want to quit editing?", "لديك تغييرات غير محفوظة. هل تريد الخروج من التعديل؟"),
             onConfirm: () => {
                 navigate(-1);
             }
         });
     };
 
+    const submit = async (values) => {
+        setSaveFailed(false);
+        try {
+            await onSubmit(values);
+        } catch {
+            setSaveFailed(true);
+        }
+    };
+
     const closeModal = () => setModalConfig(prev => ({ ...prev, open: false }));
 
     return (
-        <form onSubmit={handleSubmit(onSubmit)} style={{ paddingBottom: '80px' }}>
+        <form onSubmit={handleSubmit(submit)}>
+            <Alert severity="info" sx={{ mb: 2 }}>
+                {t("Demo only. Enter fictional patient information.", "للعرض التجريبي فقط. أدخل بيانات مرضى وهمية.")}
+            </Alert>
 
             {/* 1. Personal Information */}
             <FormSection>
-                <SectionHeader icon={PersonIcon} title="Personal Information" />
+                <SectionHeader icon={PersonIcon} title={t("Personal Information", "المعلومات الشخصية")} />
                 <FormGrid>
                     <FormField>
                         <Controller
                             name="firstName"
                             control={control}
-                            rules={{ required: 'First name is required' }}
+                            rules={{ required: t("First name is required", "الاسم الأول مطلوب") }}
                             render={({ field }) => (
-                                <TextField {...field} label="First Name" fullWidth error={!!errors.firstName} helperText={errors.firstName?.message} />
+                                <TextField {...field} label={t("First Name", "الاسم الأول")} fullWidth error={!!errors.firstName} helperText={errors.firstName?.message} />
                             )}
                         />
                     </FormField>
@@ -132,9 +147,9 @@ export const PatientForm = ({ defaultValues: initialValues, onSubmit, isSubmitti
                         <Controller
                             name="lastName"
                             control={control}
-                            rules={{ required: 'Last name is required' }}
+                            rules={{ required: t("Last name is required", "اسم العائلة مطلوب") }}
                             render={({ field }) => (
-                                <TextField {...field} label="Last Name" fullWidth error={!!errors.lastName} helperText={errors.lastName?.message} />
+                                <TextField {...field} label={t("Last Name", "اسم العائلة")} fullWidth error={!!errors.lastName} helperText={errors.lastName?.message} />
                             )}
                         />
                     </FormField>
@@ -143,11 +158,12 @@ export const PatientForm = ({ defaultValues: initialValues, onSubmit, isSubmitti
                         <Controller
                             name="gender"
                             control={control}
-                            rules={{ required: 'Gender is required' }}
+                            rules={{ required: t("Gender is required", "الجنس مطلوب") }}
                             render={({ field }) => (
-                                <TextField {...field} select label="Gender" fullWidth error={!!errors.gender} helperText={errors.gender?.message}>
-                                    <MenuItem value="male">Male</MenuItem>
-                                    <MenuItem value="female">Female</MenuItem>
+                                <TextField {...field} select label={t("Gender", "الجنس")} fullWidth error={!!errors.gender} helperText={errors.gender?.message}>
+                                    <MenuItem value="male">{t("Male", "ذكر")}</MenuItem>
+                                    <MenuItem value="female">{t("Female", "أنثى")}</MenuItem>
+                                    <MenuItem value="other">{t("Other", "أخرى")}</MenuItem>
                                 </TextField>
                             )}
                         />
@@ -156,14 +172,14 @@ export const PatientForm = ({ defaultValues: initialValues, onSubmit, isSubmitti
                         <Controller
                             name="dob"
                             control={control}
-                            rules={{ required: 'Date of Birth is required' }}
+                            rules={{ required: t("Date of Birth is required", "تاريخ الميلاد مطلوب") }}
                             render={({ field }) => (
                                 <TextField
                                     {...field}
                                     type="date"
-                                    label="Date of Birth"
+                                    label={t("Date of Birth", "تاريخ الميلاد")}
                                     fullWidth
-                                    InputLabelProps={{ shrink: true }}
+                                    slotProps={{ inputLabel: { shrink: true } }}
                                     error={!!errors.dob}
                                     helperText={errors.dob?.message}
                                     value={field.value ? new Date(field.value).toISOString().split('T')[0] : ''}
@@ -176,9 +192,9 @@ export const PatientForm = ({ defaultValues: initialValues, onSubmit, isSubmitti
                         <Controller
                             name="phone"
                             control={control}
-                            rules={{ required: 'Phone is required', pattern: { value: /^[0-9+\s-]{7,15}$/, message: 'Invalid phone' } }}
+                            rules={{ required: t("Phone is required", "رقم الهاتف مطلوب"), pattern: { value: /^[0-9+\s-]{7,15}$/, message: t("Invalid phone", "رقم الهاتف غير صالح") } }}
                             render={({ field }) => (
-                                <TextField {...field} label="Phone Number" fullWidth error={!!errors.phone} helperText={errors.phone?.message} />
+                                <TextField {...field} label={t("Phone Number", "رقم الهاتف")} fullWidth error={!!errors.phone} helperText={errors.phone?.message} />
                             )}
                         />
                     </FormField>
@@ -186,9 +202,9 @@ export const PatientForm = ({ defaultValues: initialValues, onSubmit, isSubmitti
                         <Controller
                             name="email"
                             control={control}
-                            rules={{ pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Invalid email' } }}
+                            rules={{ pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: t("Invalid email", "البريد الإلكتروني غير صالح") } }}
                             render={({ field }) => (
-                                <TextField {...field} label="Email (Optional)" fullWidth error={!!errors.email} helperText={errors.email?.message} />
+                                <TextField {...field} label={t("Email (Optional)", "البريد الإلكتروني (اختياري)")} fullWidth error={!!errors.email} helperText={errors.email?.message} />
                             )}
                         />
                     </FormField>
@@ -198,7 +214,7 @@ export const PatientForm = ({ defaultValues: initialValues, onSubmit, isSubmitti
                             name="address"
                             control={control}
                             render={({ field }) => (
-                                <TextField {...field} label="Address" fullWidth multiline rows={2} placeholder="Full address including city and region" />
+                                <TextField {...field} label={t("Address", "العنوان")} fullWidth multiline rows={2} placeholder={t("Full address including city and region", "العنوان الكامل، بما في ذلك المدينة والمنطقة")} />
                             )}
                         />
                     </FullWidthField>
@@ -207,15 +223,15 @@ export const PatientForm = ({ defaultValues: initialValues, onSubmit, isSubmitti
 
             {/* 2. Clinical Intake */}
             <FormSection>
-                <SectionHeader icon={MedicalServicesIcon} title="Clinical Intake" />
+                <SectionHeader icon={MedicalServicesIcon} title={t("Clinical Intake", "التقييم السريري الأولي")} />
                 <FormGrid>
                     <FormField>
                         <Controller
                             name="chiefComplaint"
                             control={control}
-                            rules={{ required: 'Chief Complaint is required' }}
+                            rules={{ required: t("Chief Complaint is required", "الشكوى الرئيسية مطلوبة") }}
                             render={({ field }) => (
-                                <TextField {...field} label="Chief Complaint" placeholder="e.g. Headache" fullWidth error={!!errors.chiefComplaint} helperText={errors.chiefComplaint?.message} />
+                                <TextField {...field} label={t("Chief Complaint", "الشكوى الرئيسية")} placeholder={t("e.g. Headache", "مثل: صداع")} fullWidth error={!!errors.chiefComplaint} helperText={errors.chiefComplaint?.message} />
                             )}
                         />
                     </FormField>
@@ -223,9 +239,9 @@ export const PatientForm = ({ defaultValues: initialValues, onSubmit, isSubmitti
                         <Controller
                             name="complaintDuration"
                             control={control}
-                            rules={{ required: 'Duration is required' }}
+                            rules={{ required: t("Duration is required", "المدة مطلوبة") }}
                             render={({ field }) => (
-                                <TextField {...field} label="Duration" placeholder="e.g. 3 days" fullWidth error={!!errors.complaintDuration} helperText={errors.complaintDuration?.message} />
+                                <TextField {...field} label={t("Duration", "المدة")} placeholder={t("e.g. 3 days", "مثل: 3 أيام")} fullWidth error={!!errors.complaintDuration} helperText={errors.complaintDuration?.message} />
                             )}
                         />
                     </FormField>
@@ -234,13 +250,13 @@ export const PatientForm = ({ defaultValues: initialValues, onSubmit, isSubmitti
                         <Controller
                             name="complaintSeverity"
                             control={control}
-                            rules={{ required: 'Severity is required' }}
+                            rules={{ required: t("Severity is required", "الشدة مطلوبة") }}
                             render={({ field }) => (
-                                <TextField {...field} select label="Severity" fullWidth error={!!errors.complaintSeverity} helperText={errors.complaintSeverity?.message}>
-                                    <MenuItem value="Low">Low</MenuItem>
-                                    <MenuItem value="Medium">Medium</MenuItem>
-                                    <MenuItem value="High">High</MenuItem>
-                                    <MenuItem value="Critical">Critical</MenuItem>
+                                <TextField {...field} select label={t("Severity", "الشدة")} fullWidth error={!!errors.complaintSeverity} helperText={errors.complaintSeverity?.message}>
+                                    <MenuItem value="Low">{t("Low", "منخفض")}</MenuItem>
+                                    <MenuItem value="Medium">{t("Medium", "متوسط")}</MenuItem>
+                                    <MenuItem value="High">{t("High", "مرتفع")}</MenuItem>
+                                    <MenuItem value="Critical">{t("Critical", "حرج")}</MenuItem>
                                 </TextField>
                             )}
                         />
@@ -253,7 +269,7 @@ export const PatientForm = ({ defaultValues: initialValues, onSubmit, isSubmitti
                             name="notes"
                             control={control}
                             render={({ field }) => (
-                                <TextField {...field} label="Clinical Notes" multiline rows={4} fullWidth placeholder="Observation notes..." />
+                                <TextField {...field} label={t("Clinical Notes", "الملاحظات السريرية")} multiline rows={4} fullWidth placeholder={t("Observation notes...", "ملاحظات المراقبة…")} />
                             )}
                         />
                     </FullWidthField>
@@ -265,16 +281,16 @@ export const PatientForm = ({ defaultValues: initialValues, onSubmit, isSubmitti
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, borderBottom: '1px solid', borderColor: 'divider', pb: 1 }}>
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
                         <CoronavirusIcon color="primary" sx={{ mr: 1, fontSize: 24 }} />
-                        <Typography variant="h6" fontWeight="600">Symptoms</Typography>
+                        <Typography variant="h6" fontWeight="600">{t("Symptoms", "الأعراض")}</Typography>
                     </Box>
                     <Button startIcon={<AddIcon />} variant="outlined" onClick={() => append({ name: '', severity: 'Low', duration: '' })}>
-                        Add Symptom
+                        {t("Add Symptom", "إضافة عَرَض")}
                     </Button>
                 </Box>
 
                 {fields.length === 0 ? (
                     <Box sx={{ py: 4, textAlign: 'center', bgcolor: 'action.hover', borderRadius: 2 }}>
-                        <Typography variant="body2" color="text.secondary">No symptoms recorded.</Typography>
+                        <Typography variant="body2" color="text.secondary">{t("No symptoms recorded.", "لا توجد أعراض مسجّلة.")}</Typography>
                     </Box>
                 ) : (
                     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -287,9 +303,9 @@ export const PatientForm = ({ defaultValues: initialValues, onSubmit, isSubmitti
                                             <Controller
                                                 name={`symptoms.${index}.name`}
                                                 control={control}
-                                                rules={{ required: 'Required' }}
+                                                rules={{ required: t("Required", "مطلوب") }}
                                                 render={({ field }) => (
-                                                    <TextField {...field} label="Symptom Name" fullWidth size="small" error={!!errors.symptoms?.[index]?.name} />
+                                                    <TextField {...field} label={t("Symptom Name", "اسم العرض")} fullWidth size="small" error={!!errors.symptoms?.[index]?.name} />
                                                 )}
                                             />
                                         </FullWidthField>
@@ -298,12 +314,12 @@ export const PatientForm = ({ defaultValues: initialValues, onSubmit, isSubmitti
                                             <Controller
                                                 name={`symptoms.${index}.severity`}
                                                 control={control}
-                                                rules={{ required: 'Required' }}
+                                                rules={{ required: t("Required", "مطلوب") }}
                                                 render={({ field }) => (
-                                                    <TextField {...field} select label="Severity" fullWidth size="small" error={!!errors.symptoms?.[index]?.severity}>
-                                                        <MenuItem value="Low">Low</MenuItem>
-                                                        <MenuItem value="Medium">Medium</MenuItem>
-                                                        <MenuItem value="High">High</MenuItem>
+                                                    <TextField {...field} select label={t("Severity", "الشدة")} fullWidth size="small" error={!!errors.symptoms?.[index]?.severity}>
+                                                        <MenuItem value="Low">{t("Low", "منخفض")}</MenuItem>
+                                                        <MenuItem value="Medium">{t("Medium", "متوسط")}</MenuItem>
+                                                        <MenuItem value="High">{t("High", "مرتفع")}</MenuItem>
                                                     </TextField>
                                                 )}
                                             />
@@ -314,7 +330,7 @@ export const PatientForm = ({ defaultValues: initialValues, onSubmit, isSubmitti
                                                 name={`symptoms.${index}.duration`}
                                                 control={control}
                                                 render={({ field }) => (
-                                                    <TextField {...field} label="Duration" fullWidth size="small" />
+                                                    <TextField {...field} label={t("Duration", "المدة")} fullWidth size="small" />
                                                 )}
                                             />
                                             {/* Delete Button ABSOLUTE positioned or in grid? 
@@ -327,7 +343,7 @@ export const PatientForm = ({ defaultValues: initialValues, onSubmit, isSubmitti
 
                                         <FormField sx={{ justifyContent: 'center', alignItems: 'flex-end' }}>
                                             <Button color="error" startIcon={<DeleteIcon />} onClick={() => remove(index)}>
-                                                Remove
+                                                {t("Remove", "إزالة")}
                                             </Button>
                                         </FormField>
                                     </FormGrid>
@@ -340,13 +356,13 @@ export const PatientForm = ({ defaultValues: initialValues, onSubmit, isSubmitti
 
             {/* 4. Vitals */}
             <FormSection>
-                <SectionHeader icon={MonitorHeartIcon} title="Vitals (Optional)" />
+                <SectionHeader icon={MonitorHeartIcon} title={t("Vitals (Optional)", "العلامات الحيوية (اختياري)")} />
                 <FormGrid>
                     <FormField>
                         <Controller
                             name="vitals.bp"
                             control={control}
-                            render={({ field }) => <TextField {...field} label="Blood Pressure" placeholder="120/80" fullWidth />}
+                            render={({ field }) => <TextField {...field} label={t("Blood Pressure", "ضغط الدم")} placeholder="120/80" fullWidth />}
                         />
                     </FormField>
                     <FormField>
@@ -354,7 +370,7 @@ export const PatientForm = ({ defaultValues: initialValues, onSubmit, isSubmitti
                             name="vitals.hr"
                             control={control}
                             render={({ field }) => (
-                                <TextField {...field} label="Heart Rate" placeholder="72" fullWidth InputProps={{ endAdornment: <InputAdornment position="end">bpm</InputAdornment> }} />
+                                <TextField {...field} label={t("Heart Rate", "معدل نبض القلب")} placeholder="72" fullWidth slotProps={{ input: { endAdornment: <InputAdornment position="end">{t("bpm", "نبضة/دقيقة")}</InputAdornment> } }} />
                             )}
                         />
                     </FormField>
@@ -363,7 +379,7 @@ export const PatientForm = ({ defaultValues: initialValues, onSubmit, isSubmitti
                             name="vitals.temp"
                             control={control}
                             render={({ field }) => (
-                                <TextField {...field} label="Temperature" placeholder="37.0" fullWidth InputProps={{ endAdornment: <InputAdornment position="end">°C</InputAdornment> }} />
+                                <TextField {...field} label={t("Temperature", "درجة الحرارة")} placeholder="37.0" fullWidth slotProps={{ input: { endAdornment: <InputAdornment position="end">°C</InputAdornment> } }} />
                             )}
                         />
                     </FormField>
@@ -372,19 +388,20 @@ export const PatientForm = ({ defaultValues: initialValues, onSubmit, isSubmitti
                             name="vitals.weight"
                             control={control}
                             render={({ field }) => (
-                                <TextField {...field} label="Weight" placeholder="70" fullWidth InputProps={{ endAdornment: <InputAdornment position="end">kg</InputAdornment> }} />
+                                <TextField {...field} label={t("Weight", "الوزن")} placeholder="70" fullWidth slotProps={{ input: { endAdornment: <InputAdornment position="end">{t("kg", "كغم")}</InputAdornment> } }} />
                             )}
                         />
                     </FormField>
                 </FormGrid>
             </FormSection>
 
+            {saveFailed && <Alert severity="error" sx={{ mb: 2 }}>{t("Could not save the patient. Please try again.", "تعذّر حفظ سجل المريض. حاول مرة أخرى.")}</Alert>}
             <FormFooter>
                 <Button variant="text" color="inherit" onClick={handleCancelClick} disabled={isSubmitting}>
-                    Cancel
+                    {t("Cancel", "إلغاء")}
                 </Button>
                 <Button variant="text" color="warning" onClick={handleResetClick} disabled={isSubmitting}>
-                    Reset Form
+                    {t("Reset Form", "إعادة ضبط النموذج")}
                 </Button>
                 <LoadingButton
                     loading={isSubmitting}
@@ -392,9 +409,9 @@ export const PatientForm = ({ defaultValues: initialValues, onSubmit, isSubmitti
                     size="large"
                     startIcon={<SaveIcon />}
                     type="submit"
-                    sx={{ px: 5 }}
+                    sx={{ px: { xs: 2, sm: 4 } }}
                 >
-                    {isEditMode ? 'Update Patient' : 'Save Patient'}
+                    {isEditMode ? t("Update Patient", "تحديث بيانات المريض") : t("Save Patient", "حفظ بيانات المريض")}
                 </LoadingButton>
             </FormFooter>
 
@@ -404,7 +421,7 @@ export const PatientForm = ({ defaultValues: initialValues, onSubmit, isSubmitti
                 message={modalConfig.message}
                 onConfirm={modalConfig.onConfirm}
                 onCancel={closeModal}
-                confirmText="Discard"
+                confirmText={t("Discard", "تجاهل")}
                 severity="error"
             />
         </form>

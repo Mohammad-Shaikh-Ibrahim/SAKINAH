@@ -1,156 +1,61 @@
-import React, { useEffect, useState } from 'react';
-import { useForm, Controller } from 'react-hook-form';
+import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, Link as RouterLink } from 'react-router-dom';
-import {
-    Box,
-    Typography,
-    Link,
-    Alert,
-    FormControlLabel,
-    Checkbox,
-    Collapse,
-} from '@mui/material';
-import { LoadingButton } from '@mui/lab';
+import { Alert, Box, Button, Link, Stack, Typography } from '@mui/material';
+import { useLocale } from '@/shared/i18n';
 import { AuthLayout } from '../components/AuthLayout';
-import { ControlledTextField } from '../../../shared/ui/ControlledTextField';
 import { login, selectAuth, clearError } from '../store/authSlice';
+import demoAccounts from '../../users/api/users.seed.json';
+
+const profiles = [
+    ['admin', 'Administrator', 'مدير النظام'],
+    ['doctor', 'Doctor', 'طبيب'],
+    ['nurse', 'Nurse', 'ممرض'],
+    ['receptionist', 'Receptionist', 'موظف استقبال'],
+];
 
 export const SignInPage = () => {
+    const { t } = useLocale();
     const dispatch = useDispatch();
     const navigate = useNavigate();
     const { loading, error, isAuthenticated } = useSelector(selectAuth);
-    const [showForgotMsg, setShowForgotMsg] = useState(false);
-
-    const { control, handleSubmit, watch } = useForm({
-        mode: 'onBlur',
-        defaultValues: {
-            email: '',
-            password: '',
-            remember: false,
-        }
-    });
-
-    const remember = watch('remember');
+    const [selectedRole, setSelectedRole] = useState('admin');
 
     useEffect(() => {
-        if (isAuthenticated) {
-            navigate('/dashboard');
-        }
-        return () => {
-            dispatch(clearError());
-        };
+        if (isAuthenticated) navigate('/dashboard', { replace: true });
+        return () => dispatch(clearError());
     }, [isAuthenticated, navigate, dispatch]);
 
-    const onSubmit = (data) => {
-        dispatch(login(data));
+    const enterDemo = (role) => {
+        const account = demoAccounts.users.find((candidate) => candidate.role === role);
+        if (!account) return;
+        setSelectedRole(role);
+        dispatch(login({ email: account.email, password: account.password }));
     };
 
     return (
         <AuthLayout
-            title="Welcome Back"
-            subtitle="Please enter your details to sign in"
+            title={t('Open the Sakinah demo', 'افتح النسخة التجريبية من سكينة')}
+            subtitle={t('Choose a sample role to explore the workspace. No account or password is required.', 'اختر دورًا تجريبيًا لاستكشاف مساحة العمل. لا حاجة إلى حساب أو كلمة مرور.')}
         >
-            {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
-
-            <Collapse in={showForgotMsg}>
-                <Alert
-                    severity="info"
-                    onClose={() => setShowForgotMsg(false)}
-                    sx={{ mb: 3 }}
-                >
-                    Password reset is managed by your administrator. Please contact your clinic admin to reset your password.
-                </Alert>
-            </Collapse>
-
-            <Box component="form" onSubmit={handleSubmit(onSubmit)} noValidate>
-                <ControlledTextField
-                    name="email"
-                    control={control}
-                    label="Email Address"
-                    type="email"
-                    fullWidth
-                    margin="normal"
-                    autoComplete="email"
-                    autoFocus
-                    rules={{
-                        required: 'Email is required',
-                        pattern: {
-                            value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                            message: 'Invalid email address'
-                        }
-                    }}
-                />
-
-                <ControlledTextField
-                    name="password"
-                    control={control}
-                    label="Password"
-                    type="password"
-                    fullWidth
-                    margin="normal"
-                    autoComplete="current-password"
-                    rules={{
-                        required: 'Password is required'
-                    }}
-                />
-
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 1 }}>
-                    <Controller
-                        name="remember"
-                        control={control}
-                        render={({ field }) => (
-                            <FormControlLabel
-                                control={
-                                    <Checkbox
-                                        {...field}
-                                        checked={field.value}
-                                        color="primary"
-                                    />
-                                }
-                                label={<Typography variant="body2">Remember me</Typography>}
-                            />
-                        )}
-                    />
-                    {/* Use component="button" so it's a focusable button, not a link — avoids form submit */}
-                    <Link
-                        component="button"
-                        type="button"
-                        variant="body2"
-                        underline="hover"
-                        onClick={() => setShowForgotMsg(true)}
-                        sx={{ color: '#2D9596' }}
-                    >
-                        Forgot password?
-                    </Link>
-                </Box>
-
-                <LoadingButton
-                    type="submit"
-                    fullWidth
-                    variant="contained"
-                    size="large"
-                    loading={loading}
-                    sx={{
-                        mt: 4,
-                        mb: 3,
-                        height: '56px',
-                        borderRadius: '12px',
-                        bgcolor: '#2D9596',
-                        '&:hover': { bgcolor: '#267D7E' }
-                    }}
-                >
-                    Sign In
-                </LoadingButton>
-
-                <Box sx={{ textAlign: 'center' }}>
-                    <Typography variant="body2" color="text.secondary">
-                        Don't have an account?{' '}
-                        <Link component={RouterLink} to="/signup" fontWeight="600" underline="hover" sx={{ color: '#2D9596' }}>
-                            Sign Up
-                        </Link>
-                    </Typography>
-                </Box>
+            <Alert severity="warning">
+                {t('Demo only. Use fictional information. Never enter real patient, staff, or clinic data.', 'نسخة تجريبية فقط. استخدم معلومات وهمية، ولا تدخل بيانات حقيقية للمرضى أو الموظفين أو العيادات.')}
+            </Alert>
+            {error && <Alert severity="error">{t('This demo profile could not be opened. Try another role.', 'تعذّر فتح هذا الدور التجريبي. جرّب دورًا آخر.')}</Alert>}
+            <Stack spacing={1.25}>
+                {profiles.map(([role, en, ar]) => (
+                    <Button key={role} fullWidth variant={role === 'admin' ? 'contained' : 'outlined'}
+                        size="large" disabled={loading} loading={loading && selectedRole === role}
+                        onClick={() => enterDemo(role)}>
+                        {t(en, ar)}
+                    </Button>
+                ))}
+            </Stack>
+            <Box>
+                <Typography variant="body2" color="text.secondary">
+                    {t('Want to try the local registration flow?', 'هل تريد تجربة التسجيل المحلي؟')}{' '}
+                    <Link component={RouterLink} to="/signup" fontWeight={700}>{t('Create a sample request', 'أنشئ طلبًا تجريبيًا')}</Link>
+                </Typography>
             </Box>
         </AuthLayout>
     );

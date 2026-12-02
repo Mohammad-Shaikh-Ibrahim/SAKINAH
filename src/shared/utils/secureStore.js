@@ -1,19 +1,11 @@
 /**
- * SecureStore - Architectural abstraction for persistent storage.
- *
- * SECURITY WARNING: This implementation uses Base64 obfuscation, NOT real encryption.
- * Base64 is trivially reversible. This is intentional for a localStorage-only demo.
- *
- * Before production deployment you MUST replace _encrypt/_decrypt with real encryption:
- *   - Use the Web Crypto API (AES-GCM with a user-derived key via PBKDF2), OR
- *   - Use the 'crypto-js' library with a proper secret, OR
- *   - Move sensitive data to an authenticated backend (the correct long-term fix).
- *
- * All callers of this class are already isolated behind this interface, so swapping
- * the implementation requires changing only this file.
+ * Browser storage for fictional demo data only.
+ * Base64 is reversible obfuscation, not encryption or an integrity check.
+ * A production system must replace these local repositories with authenticated,
+ * authorized backend services. Never use this store for real patient data.
  */
 
-// OBFUSCATION SALT — not a cryptographic secret; replace entirely when adding real crypto
+// Version marker for backwards-compatible demo storage; not a secret.
 const OBFUSCATION_SALT = 'sakinah_dev_v1_salt';
 
 class SecureStore {
@@ -66,7 +58,7 @@ class SecureStore {
             const bytes = Uint8Array.from(binStr, ch => ch.charCodeAt(0));
             const raw = new TextDecoder().decode(bytes);
             if (!raw.startsWith(OBFUSCATION_SALT)) {
-                console.warn('[SecureStore] Integrity check failed — data may be tampered or from a different app version.');
+                console.warn('[SecureStore] Invalid demo storage version.');
                 return null;
             }
             return raw.slice(OBFUSCATION_SALT.length);

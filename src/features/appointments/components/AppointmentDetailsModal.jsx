@@ -1,3 +1,5 @@
+import { appointmentDate, appointmentTime, appointmentStatus, appointmentType } from './appointmentLocale';
+import { useLocale } from '@/shared/i18n';
 import React, { useState } from 'react';
 import {
     Dialog,
@@ -16,7 +18,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import EditIcon from '@mui/icons-material/Edit';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import CancelIcon from '@mui/icons-material/Cancel';
-import { LoadingButton } from '@mui/lab';
+import { Button as LoadingButton } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
 import { useUpdateAppointment } from '../hooks/useAppointments';
 import {
@@ -31,6 +33,7 @@ import {
 import { ModalContentWrapper } from '../../../shared/ui/FormLayouts';
 
 export const AppointmentDetailsModal = ({ open, onClose, appointment, onEdit }) => {
+    const { t, locale } = useLocale();
     const updateMutation = useUpdateAppointment();
     const [cancelReason, setCancelReason] = useState('');
     const [isCancelling, setIsCancelling] = useState(false);
@@ -65,20 +68,31 @@ export const AppointmentDetailsModal = ({ open, onClose, appointment, onEdit }) 
             <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pb: 1 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                     <StatusBadge
-                        label={appointment.status}
+                        label={appointmentStatus(t, appointment.status)}
                         color={getStatusColor(appointment.status)}
                     />
-                    <Typography variant="caption" color="text.secondary" sx={{ fontFamily: 'monospace' }}>
+                    <Typography
+                        variant="caption"
+                        sx={{
+                            color: "text.secondary",
+                            fontFamily: 'monospace'
+                        }}>
                         #{appointment.id.slice(0, 8)}
                     </Typography>
                 </Box>
-                <IconButton onClick={onClose} size="small" tabIndex={-1}>
+                <IconButton onClick={onClose} size="small" aria-label={t("Close", "إغلاق")}>
                     <CloseIcon />
                 </IconButton>
             </DialogTitle>
 
-            <Box px={3} pb={1}>
-                <Typography variant="h5" fontWeight="bold">Appointment Details</Typography>
+            <Box
+                sx={{
+                    px: 3,
+                    pb: 1
+                }}>
+                <Typography variant="h5" sx={{
+                    fontWeight: "bold"
+                }}>{t("Appointment Details","تفاصيل الموعد")}</Typography>
             </Box>
 
             <DialogContent dividers>
@@ -93,10 +107,20 @@ export const AppointmentDetailsModal = ({ open, onClose, appointment, onEdit }) 
                                     {appointment.patientName?.charAt(0) || 'P'}
                                 </Avatar>
                                 <Box sx={{ flexGrow: 1 }}>
-                                    <Typography variant="subtitle2" color="text.secondary" textTransform="uppercase" fontSize="0.75rem" fontWeight="bold">
-                                        Patient
-                                    </Typography>
-                                    <Typography variant="h6" fontWeight="bold" sx={{ lineHeight: 1.2 }}>
+                                    <Typography
+                                        variant="subtitle2"
+                                        sx={{
+                                            color: "text.secondary",
+                                            textTransform: "uppercase",
+                                            fontSize: "0.75rem",
+                                            fontWeight: "bold"
+                                        }}>{t("Patient","المريض")} </Typography>
+                                    <Typography
+                                        variant="h6"
+                                        sx={{
+                                            fontWeight: "bold",
+                                            lineHeight: 1.2
+                                        }}>
                                         {appointment.patientName}
                                     </Typography>
                                     <Button
@@ -113,49 +137,57 @@ export const AppointmentDetailsModal = ({ open, onClose, appointment, onEdit }) 
                                             color: '#2D9596',
                                             '&:hover': { bgcolor: 'transparent', textDecoration: 'underline' }
                                         }}
-                                    >
-                                        View Full Record
-                                    </Button>
+                                    >{t("View Full Record","عرض السجل الكامل")} </Button>
                                 </Box>
                             </PatientCardWrapper>
                         </InfoItem>
 
                         <InfoItem>
-                            <DetailLabel>Date</DetailLabel>
-                            <DetailValue>{appointment.appointmentDate}</DetailValue>
+                            <DetailLabel>{t("Date","التاريخ")}</DetailLabel>
+                            <DetailValue>{appointmentDate(locale, appointment.appointmentDate)}</DetailValue>
                         </InfoItem>
 
                         {/* Section 2: Time & Type */}
                         <InfoItem>
-                            <DetailLabel>Time & Duration</DetailLabel>
+                            <DetailLabel>{t("Time & Duration","الوقت والمدة")}</DetailLabel>
                             <DetailValue>
-                                {appointment.startTime} - {appointment.endTime}
-                                <Typography component="span" variant="body2" color="text.secondary" sx={{ ml: 1 }}>
-                                    ({appointment.duration} min)
-                                </Typography>
+                                {appointmentTime(locale, appointment.startTime)} - {appointmentTime(locale, appointment.endTime)}
+                                <Typography
+                                    component="span"
+                                    variant="body2"
+                                    sx={{
+                                        color: "text.secondary",
+                                        marginInlineStart: 1
+                                    }}>
+                                    ({appointment.duration} {t("min)","دقيقة)")} </Typography>
                             </DetailValue>
                         </InfoItem>
 
                         <InfoItem>
-                            <DetailLabel>Type</DetailLabel>
-                            <DetailValue sx={{ textTransform: 'capitalize' }}>{appointment.type}</DetailValue>
+                            <DetailLabel>{t("Type","النوع")}</DetailLabel>
+                            <DetailValue sx={{ textTransform: 'capitalize' }}>{appointmentType(t, appointment.type)}</DetailValue>
                         </InfoItem>
 
                         {/* Section 3: Reason & Notes */}
                         <InfoItem fullWidth>
                             <SectionHeader>
-                                <Typography variant="caption" fontWeight="bold" color="text.secondary">CLINICAL INFORMATION</Typography>
+                                <Typography
+                                    variant="caption"
+                                    sx={{
+                                        fontWeight: "bold",
+                                        color: "text.secondary"
+                                    }}>{t("CLINICAL INFORMATION","المعلومات السريرية")}</Typography>
                             </SectionHeader>
                         </InfoItem>
 
                         <InfoItem fullWidth>
-                            <DetailLabel>Reason for Visit</DetailLabel>
+                            <DetailLabel>{t("Reason for Visit","سبب الزيارة")}</DetailLabel>
                             <DetailValue>{appointment.reason}</DetailValue>
                         </InfoItem>
 
                         {appointment.notes && (
                             <InfoItem fullWidth>
-                                <DetailLabel>Clinical Notes</DetailLabel>
+                                <DetailLabel>{t("Clinical Notes","الملاحظات السريرية")}</DetailLabel>
                                 <DetailValue sx={{ whiteSpace: 'pre-wrap' }}>{appointment.notes}</DetailValue>
                             </InfoItem>
                         )}
@@ -164,7 +196,9 @@ export const AppointmentDetailsModal = ({ open, onClose, appointment, onEdit }) 
                         {appointment.status === 'cancelled' && appointment.cancellationReason && (
                             <InfoItem fullWidth>
                                 <Alert severity="error" icon={<CancelIcon fontSize="inherit" />}>
-                                    <Typography variant="subtitle2" fontWeight="bold">Cancellation Reason</Typography>
+                                    <Typography variant="subtitle2" sx={{
+                                        fontWeight: "bold"
+                                    }}>{t("Cancellation Reason","سبب الإلغاء")}</Typography>
                                     <Typography variant="body2">{appointment.cancellationReason}</Typography>
                                 </Alert>
                             </InfoItem>
@@ -174,14 +208,14 @@ export const AppointmentDetailsModal = ({ open, onClose, appointment, onEdit }) 
                             <InfoItem fullWidth>
                                 <TextField
                                     fullWidth
-                                    label="Reason for Cancellation"
+                                    label={t("Reason for Cancellation","سبب الإلغاء")}
                                     multiline
                                     rows={2}
                                     value={cancelReason}
                                     onChange={(e) => setCancelReason(e.target.value)}
                                     required
                                     autoFocus
-                                    placeholder="Please provide a reason..."
+                                    placeholder={t("Please provide a reason...","يرجى كتابة السبب…")}
                                 />
                             </InfoItem>
                         )}
@@ -198,18 +232,14 @@ export const AppointmentDetailsModal = ({ open, onClose, appointment, onEdit }) 
                             onClick={() => setIsCancelling(false)}
                             color="inherit"
                             variant="outlined"
-                        >
-                            Back
-                        </Button>
+                        >{t("Back","رجوع")} </Button>
                         <LoadingButton
                             variant="contained"
                             color="error"
                             onClick={() => handleStatusUpdate('cancelled')}
                             disabled={!cancelReason.trim()}
                             loading={updateMutation.isPending}
-                        >
-                            Confirm Cancel
-                        </LoadingButton>
+                        >{t("Confirm Cancel","تأكيد الإلغاء")} </LoadingButton>
                     </>
                 ) : (
                     <>
@@ -219,16 +249,12 @@ export const AppointmentDetailsModal = ({ open, onClose, appointment, onEdit }) 
                                     variant="outlined"
                                     color="error"
                                     onClick={() => setIsCancelling(true)}
-                                >
-                                    Cancel
-                                </Button>
+                                >{t("Cancel","إلغاء")} </Button>
                                 <Button
                                     variant="outlined"
                                     startIcon={<EditIcon />}
                                     onClick={onEdit}
-                                >
-                                    Edit
-                                </Button>
+                                >{t("Edit","تعديل")} </Button>
                                 <LoadingButton
                                     variant="contained"
                                     color="primary" // Primary is teal?
@@ -236,14 +262,12 @@ export const AppointmentDetailsModal = ({ open, onClose, appointment, onEdit }) 
                                     onClick={() => handleStatusUpdate('completed')}
                                     loading={updateMutation.isPending}
                                     sx={{ bgcolor: '#2D9596', '&:hover': { bgcolor: '#267D7E' } }}
-                                >
-                                    Mark Complete
-                                </LoadingButton>
+                                >{t("Mark Complete","تعيين كمكتمل")} </LoadingButton>
                             </>
                         )}
 
                         {(appointment.status === 'completed' || appointment.status === 'cancelled' || appointment.status === 'no-show') && (
-                            <Button onClick={onClose} variant="outlined" color="inherit">Close</Button>
+                            <Button onClick={onClose} variant="outlined" color="inherit">{t("Close","إغلاق")}</Button>
                         )}
                     </>
                 )}

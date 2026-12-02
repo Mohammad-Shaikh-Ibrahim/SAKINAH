@@ -1,3 +1,5 @@
+import { prayerName } from './appointmentLocale';
+import { useLocale } from '@/shared/i18n';
 import React, { useEffect, useMemo } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import {
@@ -14,7 +16,7 @@ import {
 } from '@mui/material';
 import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 import MosqueIcon from '@mui/icons-material/Mosque';
-import { LoadingButton } from '@mui/lab';
+import { Button as LoadingButton } from '@mui/material';
 import { ControlledTextField } from '../../../shared/ui/ControlledTextField';
 import { FormGrid, FormFieldWrapper, ModalContentWrapper } from '../../../shared/ui/FormLayouts';
 import { usePatients } from '../../patients/api/usePatients';
@@ -23,9 +25,11 @@ import { checkPrayerConflict } from '../../../shared/utils/prayerTimes';
 import { format, addMinutes } from 'date-fns';
 
 export const AppointmentFormModal = ({ open, onClose, appointment, initialDate, initialTime }) => {
+    const { t } = useLocale();
     const isEditMode = !!appointment;
     const { data: patientsData } = usePatients({ limit: 100 });
     const createMutation = useCreateAppointment();
+    const [submitError, setSubmitError] = React.useState('');
     const updateMutation = useUpdateAppointment();
 
     const { control, handleSubmit, reset, setValue } = useForm({
@@ -89,38 +93,53 @@ export const AppointmentFormModal = ({ open, onClose, appointment, initialDate, 
     }, [open, appointment, reset, isEditMode, initialDate, initialTime]);
 
     const onSubmit = async (data) => {
+        setSubmitError('');
+        if (!data.patientId) {
+            setSubmitError(t('Please select a patient.', 'يرجى اختيار المريض.'));
+            return;
+        }
         // Calculate endTime
         const [hours, mins] = data.startTime.split(':').map(Number);
         const startDate = new Date();
         startDate.setHours(hours, mins, 0, 0);
         const endDate = addMinutes(startDate, data.duration);
-        data.endTime = format(endDate, 'HH:mm');
+        const endTime = format(endDate, 'HH:mm');
+        if (endTime <= data.startTime) {
+            setSubmitError(t('The appointment must end on the same calendar day.', 'يجب أن ينتهي الموعد في اليوم نفسه.'));
+            return;
+        }
+        const payload = { ...data, endTime };
 
         try {
             if (isEditMode) {
-                await updateMutation.mutateAsync({ id: appointment.id, data });
+                await updateMutation.mutateAsync({ id: appointment.id, data: payload });
             } else {
-                await createMutation.mutateAsync(data);
+                await createMutation.mutateAsync(payload);
             }
             onClose();
-        } catch (error) {
-            console.error('Failed to save appointment:', error);
+        } catch {
+            setSubmitError(t('The appointment could not be saved. Please try again.', 'تعذّر حفظ الموعد. يرجى المحاولة مرة أخرى.'));
         }
     };
 
     const patientOptions = patientsData?.data || [];
 
     return (
-        <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+        <Dialog open={open} onClose={() => { setSubmitError(''); onClose(); }} maxWidth="sm" fullWidth>
             <DialogTitle fontWeight="bold">
-                {isEditMode ? 'Edit Appointment' : 'Book New Appointment'}
+                {isEditMode ? t("Edit Appointment","تعديل الموعد") : t("Book New Appointment","حجز موعد جديد")}
             </DialogTitle>
             <DialogContent dividers>
+                {submitError && <Alert severity="error" sx={{ mb: 2 }}>{submitError}</Alert>}
                 <ModalContentWrapper component="form">
                     <FormGrid>
                         <FormFieldWrapper fullWidth>
                             <Autocomplete
                                 options={patientOptions}
+                                clearText={t('Clear', 'مسح')}
+                                closeText={t('Close', 'إغلاق')}
+                                openText={t('Open options', 'فتح الخيارات')}
+                                noOptionsText={t('No patients found', 'لم يتم العثور على مرضى')}
                                 getOptionLabel={(option) => `${option.firstName} ${option.lastName} (${option.phone})`}
                                 value={patientOptions.find(p => p.id === watchPatientId) || null}
                                 onChange={(event, newValue) => {
@@ -130,7 +149,7 @@ export const AppointmentFormModal = ({ open, onClose, appointment, initialDate, 
                                 renderInput={(params) => (
                                     <TextField
                                         {...params}
-                                        label="Select Patient"
+                                        label={t("Select Patient","اختيار المريض")}
                                         required
                                     />
                                 )}
@@ -141,11 +160,11 @@ export const AppointmentFormModal = ({ open, onClose, appointment, initialDate, 
                             <ControlledTextField
                                 name="appointmentDate"
                                 control={control}
-                                label="Date"
+                                label={t("Date","التاريخ")}
                                 type="date"
                                 fullWidth
-                                InputLabelProps={{ shrink: true }}
-                                rules={{ required: 'Date is required' }}
+                                slotProps={{ inputLabel: { shrink: true } }}
+                                rules={{ required: t("Date is required", "التاريخ مطلوب") }}
                             />
                         </FormFieldWrapper>
 
@@ -153,11 +172,11 @@ export const AppointmentFormModal = ({ open, onClose, appointment, initialDate, 
                             <ControlledTextField
                                 name="startTime"
                                 control={control}
-                                label="Start Time"
+                                label={t("Start Time","وقت البداية")}
                                 type="time"
                                 fullWidth
-                                InputLabelProps={{ shrink: true }}
-                                rules={{ required: 'Start time is required' }}
+                                slotProps={{ inputLabel: { shrink: true } }}
+                                rules={{ required: t("Start time is required", "وقت البدء مطلوب") }}
                             />
                         </FormFieldWrapper>
 
@@ -165,15 +184,15 @@ export const AppointmentFormModal = ({ open, onClose, appointment, initialDate, 
                             <ControlledTextField
                                 name="duration"
                                 control={control}
-                                label="Duration (minutes)"
+                                label={t("Duration (minutes)","المدة بالدقائق")}
                                 select
                                 fullWidth
-                                rules={{ required: 'Duration is required' }}
+                                rules={{ required: t("Duration is required", "المدة مطلوبة") }}
                             >
-                                <MenuItem value={15}>15 Minutes</MenuItem>
-                                <MenuItem value={30}>30 Minutes</MenuItem>
-                                <MenuItem value={45}>45 Minutes</MenuItem>
-                                <MenuItem value={60}>1 Hour</MenuItem>
+                                <MenuItem value={15}>{t("15 Minutes","١٥ دقيقة")}</MenuItem>
+                                <MenuItem value={30}>{t("30 Minutes","٣٠ دقيقة")}</MenuItem>
+                                <MenuItem value={45}>{t("45 Minutes","٤٥ دقيقة")}</MenuItem>
+                                <MenuItem value={60}>{t("1 Hour","ساعة واحدة")}</MenuItem>
                             </ControlledTextField>
                         </FormFieldWrapper>
 
@@ -181,15 +200,15 @@ export const AppointmentFormModal = ({ open, onClose, appointment, initialDate, 
                             <ControlledTextField
                                 name="type"
                                 control={control}
-                                label="Appointment Type"
+                                label={t("Appointment Type","نوع الموعد")}
                                 select
                                 fullWidth
-                                rules={{ required: 'Type is required' }}
+                                rules={{ required: t("Type is required", "النوع مطلوب") }}
                             >
-                                <MenuItem value="consultation">Consultation</MenuItem>
-                                <MenuItem value="follow-up">Follow-up</MenuItem>
-                                <MenuItem value="emergency">Emergency</MenuItem>
-                                <MenuItem value="procedure">Procedure</MenuItem>
+                                <MenuItem value="consultation">{t("Consultation","استشارة")}</MenuItem>
+                                <MenuItem value="follow-up">{t("Follow-up","متابعة")}</MenuItem>
+                                <MenuItem value="emergency">{t("Emergency","طارئ")}</MenuItem>
+                                <MenuItem value="procedure">{t("Procedure","إجراء")}</MenuItem>
                             </ControlledTextField>
                         </FormFieldWrapper>
 
@@ -197,13 +216,13 @@ export const AppointmentFormModal = ({ open, onClose, appointment, initialDate, 
                             <ControlledTextField
                                 name="reason"
                                 control={control}
-                                label="Reason / Chief Complaint"
+                                label={t("Reason / Chief Complaint","السبب أو الشكوى الرئيسية")}
                                 fullWidth
                                 multiline
                                 rows={2}
                                 rules={{
-                                    required: 'Reason is required',
-                                    minLength: { value: 5, message: 'Minimum 5 characters' }
+                                    required: t("Reason is required", "السبب مطلوب"),
+                                    minLength: { value: 5, message: t("Minimum 5 characters","خمسة أحرف على الأقل") }
                                 }}
                             />
                         </FormFieldWrapper>
@@ -212,7 +231,7 @@ export const AppointmentFormModal = ({ open, onClose, appointment, initialDate, 
                             <ControlledTextField
                                 name="notes"
                                 control={control}
-                                label="Additional Notes"
+                                label={t("Additional Notes","ملاحظات إضافية")}
                                 fullWidth
                                 multiline
                                 rows={2}
@@ -224,29 +243,25 @@ export const AppointmentFormModal = ({ open, onClose, appointment, initialDate, 
 
             {conflictData?.hasConflict && (
                 <Box sx={{ px: 3, pt: 1 }}>
-                    <Alert severity="warning" icon={<WarningAmberIcon fontSize="inherit" />}>
-                        This time slot conflicts with an existing appointment. You can still book, but please verify.
-                    </Alert>
+                    <Alert severity="warning" icon={<WarningAmberIcon fontSize="inherit" />}>{t("This time slot conflicts with an existing appointment. You can still book, but please verify.","هذا الوقت يتداخل مع موعد آخر. راجع الجدول قبل تأكيد الحجز.")} </Alert>
                 </Box>
             )}
 
             {prayerConflict.conflicting && (
                 <Box sx={{ px: 3, pt: 1 }}>
-                    <Alert severity="info" icon={<MosqueIcon fontSize="inherit" />}>
-                        This appointment overlaps with <strong>{prayerConflict.prayers.join(', ')}</strong> prayer time. Consider adjusting the schedule to accommodate staff and patient observance.
-                    </Alert>
+                    <Alert severity="info" icon={<MosqueIcon fontSize="inherit" />}>{t("This appointment overlaps with","يتداخل هذا الموعد مع صلاة")} <strong>{prayerConflict.prayers.map(name => prayerName(t, name)).join(t(', ', '، '))}</strong> {t("prayer time. Consider adjusting the schedule to accommodate staff and patient observance.",". يمكنك تعديل الجدول لمراعاة وقت الصلاة للموظفين والمرضى.")} </Alert>
                 </Box>
             )}
 
             <DialogActions sx={{ px: 3, py: 2 }}>
-                <Button onClick={onClose} color="inherit">Cancel</Button>
+                <Button onClick={() => { setSubmitError(''); onClose(); }} color="inherit">{t("Cancel","إلغاء")}</Button>
                 <LoadingButton
                     variant="contained"
                     onClick={handleSubmit(onSubmit)}
                     loading={createMutation.isPending || updateMutation.isPending}
                     sx={{ bgcolor: '#2D9596', '&:hover': { bgcolor: '#267D7E' } }}
                 >
-                    {isEditMode ? 'Update' : 'Book Appointment'}
+                    {isEditMode ? t("Update","تحديث") : t("Book Appointment","حجز موعد")}
                 </LoadingButton>
             </DialogActions>
         </Dialog>

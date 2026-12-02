@@ -1,3 +1,5 @@
+import { appointmentDate, appointmentTime, appointmentType } from './appointmentLocale';
+import { useLocale } from '@/shared/i18n';
 import React, { useMemo, memo } from 'react';
 import {
     Card,
@@ -21,6 +23,7 @@ import { useAppointments } from '../hooks/useAppointments';
 import { format } from 'date-fns';
 
 export const TodayAgenda = memo(() => {
+    const { t, locale } = useLocale();
     // Fetch appointments for today
     const today = useMemo(() => format(new Date(), 'yyyy-MM-dd'), []);
     const { data: appointments = [], isLoading } = useAppointments(today, today);
@@ -42,33 +45,36 @@ export const TodayAgenda = memo(() => {
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                         <CalendarTodayIcon color="primary" />
-                        <Typography variant="h6" fontWeight="bold">
-                            Today's Agenda
-                        </Typography>
+                        <Typography variant="h6" sx={{
+                            fontWeight: "bold"
+                        }}>{t("Today's Agenda","جدول اليوم")} </Typography>
                     </Box>
                     <Chip
-                        label={`${activeAppointments.length} Appointments`}
+                        label={t(`Appointments: ${new Intl.NumberFormat(locale).format(activeAppointments.length)}`, `عدد المواعيد: ${new Intl.NumberFormat(locale).format(activeAppointments.length)}`)}
                         size="small"
                         color="primary"
                         variant="outlined"
                     />
                 </Box>
-                <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                    {format(new Date(), 'EEEE, MMMM do, yyyy')}
+                <Typography
+                    variant="body2"
+                    sx={{
+                        color: "text.secondary",
+                        mb: 2
+                    }}>
+                    {appointmentDate(locale, new Date(), { dateStyle: 'full' })}
                 </Typography>
 
                 <List sx={{ flexGrow: 1, overflow: 'auto', maxHeight: 300 }}>
                     {activeAppointments.length === 0 ? (
                         <Box sx={{ textAlign: 'center', py: 4, color: 'text.secondary' }}>
-                            <Typography variant="body2">No appointments scheduled for today.</Typography>
+                            <Typography variant="body2">{t("No appointments scheduled for today.","لا توجد مواعيد مجدولة اليوم.")}</Typography>
                             <Button
                                 component={RouterLink}
                                 to="/dashboard/appointments"
                                 size="small"
                                 sx={{ mt: 1 }}
-                            >
-                                View Calendar
-                            </Button>
+                            >{t("View Calendar","عرض التقويم")} </Button>
                         </Box>
                     ) : (
                         activeAppointments.map((apt) => (
@@ -92,19 +98,30 @@ export const TodayAgenda = memo(() => {
                                     <ListItemText
                                         primary={
                                             <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                                                <Typography variant="subtitle2" fontWeight="bold">
+                                                <Typography variant="subtitle2" sx={{
+                                                    fontWeight: "bold"
+                                                }}>
                                                     {apt.patientName}
                                                 </Typography>
-                                                <Typography variant="caption" color="text.secondary" sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                                                <Typography
+                                                    variant="caption"
+                                                    sx={{
+                                                        color: "text.secondary",
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                        gap: 0.5
+                                                    }}>
                                                     <AccessTimeIcon fontSize="inherit" />
-                                                    {apt.startTime}
+                                                    {appointmentTime(locale, apt.startTime)}
                                                 </Typography>
                                             </Box>
                                         }
                                         secondary={
                                             <React.Fragment>
-                                                <Typography component="span" variant="body2" color="text.primary">
-                                                    {apt.type}
+                                                <Typography component="span" variant="body2" sx={{
+                                                    color: "text.primary"
+                                                }}>
+                                                    {appointmentType(t, apt.type)}
                                                 </Typography>
                                                 {" - "}{apt.reason}
                                             </React.Fragment>
@@ -123,9 +140,7 @@ export const TodayAgenda = memo(() => {
                     variant="text"
                     component={RouterLink}
                     to="/dashboard/appointments"
-                >
-                    View Full Schedule
-                </Button>
+                >{t("View Full Schedule","عرض الجدول الكامل")} </Button>
             </Box>
         </Card>
     );

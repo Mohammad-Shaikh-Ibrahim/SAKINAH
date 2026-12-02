@@ -1,3 +1,5 @@
+import { Helmet } from 'react-helmet-async';
+import { useLocale } from '@/shared/i18n';
 import React, { useState } from 'react';
 import {
     Box,
@@ -15,7 +17,6 @@ import { Link as RouterLink } from 'react-router-dom';
 import { usePatients, useDeletePatient } from '../api/usePatients';
 import { PatientsTable } from '../components/PatientsTable';
 import { PatientBulkImportDialog } from '../components/PatientBulkImportDialog';
-import { Helmet } from 'react-helmet-async';
 import { useSelector, useDispatch } from 'react-redux';
 import { selectCurrentUser } from '../../auth/store/authSlice';
 import { showToast } from '../../../shared/ui/uiSlice';
@@ -25,6 +26,7 @@ import { useDebounce } from '../../../shared/hooks/useDebounce';
 import { ConfirmModal } from '../../../shared/ui/ConfirmModal';
 
 export const PatientsListPage = () => {
+    const { t } = useLocale();
     const dispatch = useDispatch();
     const user = useSelector(selectCurrentUser);
     const { hasPermission } = usePermissions();
@@ -36,7 +38,7 @@ export const PatientsListPage = () => {
 
     const debouncedSearch = useDebounce(search, 350);
 
-    const { data, isLoading, isError, error } = usePatients({
+    const { data, isLoading, isError } = usePatients({
         search: debouncedSearch,
         page,
         limit,
@@ -58,8 +60,8 @@ export const PatientsListPage = () => {
         if (!deleteTarget) return;
         const name = `${deleteTarget.firstName} ${deleteTarget.lastName}`;
         deleteMutation.mutate(deleteTarget.id, {
-            onSuccess: () => dispatch(showToast({ message: `${name} deleted successfully.`, severity: 'success' })),
-            onError: (err) => dispatch(showToast({ message: err?.message || 'Failed to delete patient.', severity: 'error' })),
+            onSuccess: () => dispatch(showToast({ message: t(`${name} was deleted.`, `تم حذف ${name}.`), severity: 'success' })),
+            onError: () => dispatch(showToast({ message: t("Failed to delete patient.", "تعذّر حذف المريض."), severity: 'error' })),
             onSettled: () => setDeleteTarget(null),
         });
     };
@@ -69,26 +71,26 @@ export const PatientsListPage = () => {
     return (
         <>
             <Helmet>
-                <title>Patients | SAKINAH</title>
+                <title>{t("Patients | SAKINAH", "المرضى | سكينة")}</title>
             </Helmet>
 
             <Alert severity="info" sx={{ mb: 3, borderRadius: 2, bgcolor: 'rgba(45, 149, 150, 0.05)', color: 'primary.main', border: '1px solid', borderColor: 'primary.light' }}>
-                Welcome back, <strong>{user?.fullName}</strong>! You are viewing the Sakinah Patient Management Dashboard.
+                {user?.fullName && <><bdi>{user.fullName}</bdi>{t(", welcome back. ", "، أهلًا بعودتك. ")}</>}{t("Demo workspace. Use fictional patient data only.", "مساحة عمل تجريبية. استخدم بيانات مرضى وهمية فقط.")}
             </Alert>
 
             <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
                 <Typography variant="h4" component="h1" fontWeight="bold" color="text.primary">
-                    Patients
+                    {t("Patients", "المرضى")}
                 </Typography>
                 <PermissionGuard permission="patients.create">
-                    <Box sx={{ display: 'flex', gap: 1 }}>
+                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
                         <Button
                             variant="outlined"
                             startIcon={<UploadIcon />}
                             onClick={() => setImportOpen(true)}
                             sx={{ height: 48 }}
                         >
-                            Import CSV
+                            {t("Import CSV", "استيراد CSV")}
                         </Button>
                         <Button
                             variant="contained"
@@ -98,7 +100,7 @@ export const PatientsListPage = () => {
                             to="/dashboard/patients/new"
                             sx={{ height: 48, px: 3 }}
                         >
-                            Add Patient
+                            {t("Add Patient", "إضافة مريض")}
                         </Button>
                     </Box>
                 </PermissionGuard>
@@ -108,23 +110,23 @@ export const PatientsListPage = () => {
                 <TextField
                     fullWidth
                     variant="outlined"
-                    placeholder="Search by name or phone..."
+                    placeholder={t("Search by name or phone...", "ابحث بالاسم أو رقم الهاتف…")}
                     value={search}
                     onChange={handleSearchChange}
-                    InputProps={{
+                    slotProps={{ htmlInput: { "aria-label": t("Search patients", "البحث عن المرضى") }, input: {
                         startAdornment: (
                             <InputAdornment position="start">
                                 <SearchIcon color="action" />
                             </InputAdornment>
                         ),
-                    }}
+                    } }}
                     size="small"
                 />
             </Paper>
 
             {isError && (
                 <Alert severity="error" sx={{ mb: 3 }}>
-                    {error?.message || 'Failed to load patients'}
+                    {t("Failed to load patients", "تعذّر تحميل المرضى")}
                 </Alert>
             )}
 
@@ -135,14 +137,15 @@ export const PatientsListPage = () => {
                 page={page}
                 limit={limit}
                 onPageChange={handlePageChange}
+                canEdit={hasPermission('patients.update')}
                 onDelete={hasPermission('patients.delete') ? handleDeleteRequest : undefined}
             />
 
             <ConfirmModal
                 open={Boolean(deleteTarget)}
-                title="Delete Patient"
-                message={`Are you sure you want to delete ${deleteTarget?.firstName} ${deleteTarget?.lastName}? This will also remove all their prescriptions and documents. This action cannot be undone.`}
-                confirmText={deleteMutation.isPending ? 'Deleting…' : 'Delete'}
+                title={t("Delete Patient", "حذف المريض")}
+                message={t(`Delete ${deleteTarget?.firstName ?? ""} ${deleteTarget?.lastName ?? ""}? This also removes linked prescriptions and cannot be undone.`, `حذف ${deleteTarget?.firstName ?? ""} ${deleteTarget?.lastName ?? ""}؟ ستُحذف أيضًا الوصفات المرتبطة به، ولا يمكن التراجع.`)}
+                confirmText={deleteMutation.isPending ? t("Deleting…", "جارٍ الحذف…") : t("Delete", "حذف")}
                 severity="error"
                 onConfirm={handleDeleteConfirm}
                 onCancel={handleDeleteCancel}

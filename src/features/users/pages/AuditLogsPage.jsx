@@ -1,3 +1,4 @@
+import { useLocale } from '@/shared/i18n';
 import React, { useState } from 'react';
 import {
     Box,
@@ -34,7 +35,7 @@ import {
     Error as ErrorIcon,
 } from '@mui/icons-material';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import { format } from 'date-fns';
+import { formatAuditDate, roleName, actionName, resourceName, auditDetail, paginationLabels } from '../model/displayLabels';
 import styled from 'styled-components';
 import { useAuditLogs, useExportAuditLogs } from '../hooks/useAuditLogs';
 import AuditLogDetailsModal from '../components/AuditLogDetailsModal';
@@ -81,9 +82,11 @@ const actionOptions = [
     { value: 'update', label: 'Update' },
     { value: 'delete', label: 'Delete' },
     { value: 'login', label: 'Login' },
+    { value: 'bug_report', label: 'Issue report' },
 ];
 
 const AuditLogsPage = () => {
+    const { t, locale } = useLocale();
     // State
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(20);
@@ -145,13 +148,13 @@ const AuditLogsPage = () => {
                 <PageHeader>
                     <Box>
                         <Typography variant="h4" gutterBottom>
-                            Audit Logs
+                            {t("Audit Logs", "سجلات التدقيق")}
                         </Typography>
                         <Typography variant="body2" color="text.secondary">
-                            View system activity and user actions
+                            {t("View system activity and user actions", "عرض نشاط النظام وإجراءات المستخدمين")}
                         </Typography>
                     </Box>
-                    <Stack direction="row" spacing={2} alignItems="center">
+                    <Stack direction="row" spacing={2} sx={{ alignItems: "center" }} >
                         <FormControlLabel
                             control={
                                 <Switch
@@ -159,9 +162,9 @@ const AuditLogsPage = () => {
                                     onChange={(e) => setAutoRefresh(e.target.checked)}
                                 />
                             }
-                            label="Auto-refresh"
+                            label={t("Auto-refresh", "تحديث تلقائي")}
                         />
-                        <Tooltip title="Export to CSV">
+                        <Tooltip title={t("Export to CSV", "تصدير إلى CSV")}>
                             <IconButton onClick={handleExport} disabled={!logs.length}>
                                 <DownloadIcon />
                             </IconButton>
@@ -174,71 +177,71 @@ const AuditLogsPage = () => {
                     <FiltersBox>
                         <TextField
                             size="small"
-                            placeholder="Search logs..."
+                            placeholder={t("Search logs...", "البحث في السجلات…")}
                             value={search}
                             onChange={handleSearchChange}
-                            InputProps={{
+                            slotProps={{ input: {
                                 startAdornment: (
                                     <SearchIcon sx={{ mr: 1, color: 'text.secondary' }} />
                                 ),
-                            }}
+                            } }}
                             sx={{ minWidth: 200 }}
                         />
 
                         <FormControl size="small" sx={{ minWidth: 130 }}>
-                            <InputLabel>Action</InputLabel>
+                            <InputLabel>{t("Action", "الإجراء")}</InputLabel>
                             <Select
                                 value={actionFilter}
                                 onChange={(e) => {
                                     setActionFilter(e.target.value);
                                     setPage(0);
                                 }}
-                                label="Action"
+                                label={t("Action", "الإجراء")}
                             >
                                 {actionOptions.map((option) => (
                                     <MenuItem key={option.value} value={option.value}>
-                                        {option.label}
+                                        {option.value ? actionName(option.value, t) : t('All actions', 'جميع الإجراءات')}
                                     </MenuItem>
                                 ))}
                             </Select>
                         </FormControl>
 
                         <FormControl size="small" sx={{ minWidth: 150 }}>
-                            <InputLabel>Resource</InputLabel>
+                            <InputLabel>{t("Resource", "المورد")}</InputLabel>
                             <Select
                                 value={resourceFilter}
                                 onChange={(e) => {
                                     setResourceFilter(e.target.value);
                                     setPage(0);
                                 }}
-                                label="Resource"
+                                label={t("Resource", "المورد")}
                             >
                                 {resourceOptions.map((option) => (
                                     <MenuItem key={option.value} value={option.value}>
-                                        {option.label}
+                                        {option.value ? resourceName(option.value, t) : t('All resources', 'جميع الموارد')}
                                     </MenuItem>
                                 ))}
                             </Select>
                         </FormControl>
 
                         <FormControl size="small" sx={{ minWidth: 120 }}>
-                            <InputLabel>Status</InputLabel>
+                            <InputLabel>{t("Status", "الحالة")}</InputLabel>
                             <Select
                                 value={statusFilter}
                                 onChange={(e) => {
                                     setStatusFilter(e.target.value);
                                     setPage(0);
                                 }}
-                                label="Status"
+                                label={t("Status", "الحالة")}
                             >
-                                <MenuItem value="">All</MenuItem>
-                                <MenuItem value="success">Success</MenuItem>
-                                <MenuItem value="failed">Failed</MenuItem>
+                                <MenuItem value="">{t("All", "الكل")}</MenuItem>
+                                <MenuItem value="success">{t("Success", "نجح")}</MenuItem>
+                                <MenuItem value="failed">{t("Failed", "فشل")}</MenuItem>
                             </Select>
                         </FormControl>
 
                         <DatePicker
-                            label="Start Date"
+                            label={t("Start Date", "تاريخ البداية")}
                             value={startDate}
                             onChange={(date) => {
                                 setStartDate(date);
@@ -250,7 +253,7 @@ const AuditLogsPage = () => {
                         />
 
                         <DatePicker
-                            label="End Date"
+                            label={t("End Date", "تاريخ النهاية")}
                             value={endDate}
                             onChange={(date) => {
                                 setEndDate(date);
@@ -261,7 +264,7 @@ const AuditLogsPage = () => {
                             }}
                         />
 
-                        <Tooltip title="Refresh">
+                        <Tooltip title={t("Refresh", "تحديث")}>
                             <IconButton onClick={() => refetch()}>
                                 <RefreshIcon />
                             </IconButton>
@@ -272,7 +275,7 @@ const AuditLogsPage = () => {
                 {/* Error display */}
                 {error && (
                     <Alert severity="error" sx={{ mb: 2 }}>
-                        {error.message || 'Failed to load audit logs'}
+                        {error.message || t("Failed to load audit logs", "تعذّر تحميل سجلات التدقيق")}
                     </Alert>
                 )}
 
@@ -281,15 +284,15 @@ const AuditLogsPage = () => {
                     <Table size="small">
                         <TableHead>
                             <TableRow>
-                                <TableCell>Timestamp</TableCell>
-                                <TableCell>User</TableCell>
-                                <TableCell>Role</TableCell>
-                                <TableCell>Action</TableCell>
-                                <TableCell>Resource</TableCell>
-                                <TableCell>Resource Name</TableCell>
-                                <TableCell>Details</TableCell>
-                                <TableCell>Status</TableCell>
-                                <TableCell align="right">View</TableCell>
+                                <TableCell>{t("Timestamp", "الطابع الزمني")}</TableCell>
+                                <TableCell>{t("User", "المستخدم")}</TableCell>
+                                <TableCell>{t("Role", "الدور")}</TableCell>
+                                <TableCell>{t("Action", "الإجراء")}</TableCell>
+                                <TableCell>{t("Resource", "المورد")}</TableCell>
+                                <TableCell>{t("Resource Name", "اسم المورد")}</TableCell>
+                                <TableCell>{t("Details", "التفاصيل")}</TableCell>
+                                <TableCell>{t("Status", "الحالة")}</TableCell>
+                                <TableCell align="right">{t("View", "عرض")}</TableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>
@@ -303,7 +306,7 @@ const AuditLogsPage = () => {
                                 <TableRow>
                                     <TableCell colSpan={9} align="center">
                                         <Typography color="text.secondary">
-                                            No audit logs found
+                                            {t("No audit logs found", "لم يُعثر على سجلات تدقيق")}
                                         </Typography>
                                     </TableCell>
                                 </TableRow>
@@ -325,32 +328,26 @@ const AuditLogsPage = () => {
                                     >
                                         <TableCell>
                                             <Typography variant="body2">
-                                                {format(
-                                                    new Date(log.timestamp),
-                                                    'MMM d, yyyy'
-                                                )}
+                                                {formatAuditDate(log.timestamp, locale, { dateStyle: 'medium' })}
                                             </Typography>
                                             <Typography
                                                 variant="caption"
                                                 color="text.secondary"
                                             >
-                                                {format(
-                                                    new Date(log.timestamp),
-                                                    'h:mm:ss a'
-                                                )}
+                                                {formatAuditDate(log.timestamp, locale, { timeStyle: 'medium' })}
                                             </Typography>
                                         </TableCell>
                                         <TableCell>{log.userName}</TableCell>
                                         <TableCell>
                                             <Chip
-                                                label={log.userRole}
+                                                label={roleName(log.userRole, t)}
                                                 size="small"
                                                 sx={{ textTransform: 'capitalize' }}
                                             />
                                         </TableCell>
                                         <TableCell>
                                             <Chip
-                                                label={log.action}
+                                                label={actionName(log.action, t)}
                                                 size="small"
                                                 color={actionColors[log.action] || 'default'}
                                             />
@@ -360,7 +357,7 @@ const AuditLogsPage = () => {
                                                 variant="body2"
                                                 sx={{ textTransform: 'capitalize' }}
                                             >
-                                                {log.resource}
+                                                {resourceName(log.resource, t)}
                                             </Typography>
                                         </TableCell>
                                         <TableCell>
@@ -386,7 +383,7 @@ const AuditLogsPage = () => {
                                                     whiteSpace: 'nowrap',
                                                 }}
                                             >
-                                                {log.details}
+                                                {auditDetail(log.details)}
                                             </Typography>
                                         </TableCell>
                                         <TableCell>
@@ -403,7 +400,7 @@ const AuditLogsPage = () => {
                                             )}
                                         </TableCell>
                                         <TableCell align="right">
-                                            <Tooltip title="View Details">
+                                            <Tooltip title={t("View Details", "عرض التفاصيل")}>
                                                 <IconButton
                                                     size="small"
                                                     onClick={() => setSelectedLog(log)}
@@ -419,6 +416,7 @@ const AuditLogsPage = () => {
                     </Table>
 
                     <TablePagination
+                            {...paginationLabels(t, locale)}
                         component="div"
                         count={total}
                         page={page}

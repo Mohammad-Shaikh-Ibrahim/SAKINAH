@@ -1,190 +1,74 @@
-import React, { useState } from 'react';
-import {
-    Box, Typography, Grid, Paper, Button, Accordion, AccordionSummary,
-    AccordionDetails, Chip, Container, Divider,
-} from '@mui/material';
-import { Helmet } from 'react-helmet-async';
+import { useState } from 'react';
+import { Alert, Accordion, AccordionSummary, AccordionDetails, Box, Button, Paper, Stack, Typography } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import MenuBookIcon from '@mui/icons-material/MenuBook';
 import BugReportIcon from '@mui/icons-material/BugReport';
-import ContactSupportIcon from '@mui/icons-material/ContactSupport';
-import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
-import { ReportIssueModal } from '../components/ReportIssueModal';
 import { useSelector } from 'react-redux';
+import { useLocale } from '@/shared/i18n';
 import { selectCurrentUser } from '../../auth/store/authSlice';
+import { roleName } from '../../users/model/displayLabels';
+import { ReportIssueModal } from '../components/ReportIssueModal';
 
-const FAQ_BY_ROLE = {
+const FAQs = {
+    common: [
+        [['Can I use real clinic data?', 'هل يمكنني استخدام بيانات عيادة حقيقية؟'], ['No. This public demo is for fictional examples only. It does not provide secure authentication, shared data, or clinical services.', 'لا. هذه النسخة العامة للأمثلة الوهمية فقط. لا توفّر مصادقة آمنة أو مشاركة للبيانات أو خدمات سريرية.']],
+        [['Where are changes saved?', 'أين تُحفظ التغييرات؟'], ['Changes stay in this browser. They are not synced to a server or another device.', 'تبقى التغييرات على هذا المتصفح، ولا تُزامَن مع خادم أو جهاز آخر.']],
+    ],
     doctor: [
-        { q: 'How do I add a new patient?', a: 'Go to Patients → click "New Patient" (top-right). Fill in demographics and save. You can add clinical info from the patient detail page.' },
-        { q: 'How do I write a prescription?', a: 'Open a patient\'s profile → Prescriptions tab → "New Prescription". Use the medication search to find drugs, set dosage and frequency, then save.' },
-        { q: 'How do I view my schedule?', a: 'Navigate to Appointments in the top nav. Your Dashboard also shows Today\'s Queue with your appointments for the day.' },
-        { q: 'How do I view my recent prescriptions?', a: 'Your Dashboard shows the last 5 prescriptions. For the full list go to Prescriptions in the top nav — it shows only your own prescriptions.' },
+        [['How can I try the patient workflow?', 'كيف أجرّب العمل على سجلات المرضى؟'], ['From Patients, add a fictional patient or open an existing sample. Use the tabs to explore the sample record.', 'من قسم المرضى، أضف مريضًا وهميًا أو افتح سجلًا تجريبيًا. استخدم علامات التبويب لاستكشاف السجل.']],
+        [['Where is my schedule?', 'أين أجد جدول مواعيدي؟'], ['Open Appointments or the Today’s Queue section of your dashboard.', 'افتح المواعيد أو قسم قائمة انتظار اليوم في لوحة التحكم.']],
     ],
     nurse: [
-        { q: 'How do I view today\'s patient schedule?', a: 'Your Dashboard shows Today\'s Check-in Status with all appointments across all doctors, sorted by time.' },
-        { q: 'How do I see active prescriptions?', a: 'Navigate to Prescriptions in the top nav. As a nurse you see all active (not discontinued) prescriptions.' },
-        { q: 'How do I update a patient\'s appointment status?', a: 'Go to Appointments, find the appointment, and use the status controls to mark it as Completed or Checked In.' },
-        { q: 'I need access to a patient but can\'t open their profile — what do I do?', a: 'A doctor must grant you access to that specific patient. Ask the treating doctor to share the patient with you from the patient\'s detail page.' },
+        [['Where is today’s schedule?', 'أين أجد جدول اليوم؟'], ['The dashboard lists today’s sample appointments. Open Appointments for the full calendar.', 'تعرض لوحة التحكم مواعيد اليوم التجريبية. افتح المواعيد لعرض التقويم الكامل.']],
+        [['How can I open a shared patient record?', 'كيف أفتح سجل مريض تمت مشاركته؟'], ['Use Patients to view shared sample records. A doctor can test access sharing from the sample patient’s page.', 'استخدم قسم المرضى لعرض السجلات التجريبية المشتركة. يستطيع الطبيب تجربة مشاركة الوصول من صفحة المريض التجريبي.']],
     ],
     receptionist: [
-        { q: 'How do I book an appointment?', a: 'Go to Appointments → click "New Appointment". Select the doctor, patient, date, and time slot, then confirm.' },
-        { q: 'How do I register a new patient?', a: 'Go to Patients → click "New Patient". Fill in the patient\'s name, date of birth, and contact info.' },
-        { q: 'How do I check in a patient on arrival?', a: 'Open Appointments, find the patient\'s appointment for today, and change the status to "Checked In" or "Completed".' },
-        { q: 'Can I view prescriptions?', a: 'No — prescription access is restricted to clinical staff (doctors and nurses) for patient safety reasons.' },
+        [['How do I try booking an appointment?', 'كيف أجرّب حجز موعد؟'], ['In Appointments, choose New Appointment and select sample information.', 'من قسم المواعيد اختر موعدًا جديدًا وحدد معلومات تجريبية.']],
+        [['How do I check in a sample patient?', 'كيف أسجّل وصول مريض تجريبي؟'], ['Find the appointment in today’s schedule and use the status controls.', 'اعثر على الموعد في جدول اليوم واستخدم أدوات تغيير الحالة.']],
     ],
     admin: [
-        { q: 'How do I add a new staff member?', a: 'Go to User Management (profile dropdown → User Management) → click "Add User". Fill in their details. Their account will be inactive until they register and you activate it.' },
-        { q: 'How do I activate a pending account?', a: 'In User Management, find the account with status "Pending" and click the activate button to set their role and enable access.' },
-        { q: 'How do I view audit logs?', a: 'Profile dropdown → Audit Logs. You can filter by action type, user, resource, date range, and export to CSV.' },
-        { q: 'How do I see submitted bug reports?', a: 'In Audit Logs, filter by Action = "bug_report". Each report shows the page, description, and who submitted it.' },
-        { q: 'How do I reset a user\'s password?', a: 'Currently password resets are managed manually. In the User Management page you can view user accounts. For password changes, the user should contact their admin directly.' },
+        [['How do I try approving a request?', 'كيف أجرّب الموافقة على طلب؟'], ['Create a sample signup request, reopen the Administrator role, then activate the request in User Management.', 'أنشئ طلب تسجيل تجريبيًا ثم افتح دور مدير النظام وفعّل الطلب من إدارة المستخدمين.']],
+        [['Where are local issue reports?', 'أين أجد البلاغات المحلية؟'], ['Open Audit Logs and use the Issue report action filter. Reports are saved in this browser only.', 'افتح سجلات التدقيق واختر فلتر بلاغ عن مشكلة. تُحفظ البلاغات في هذا المتصفح فقط.']],
     ],
 };
 
-const CARDS = [
-    {
-        icon: <MenuBookIcon sx={{ fontSize: 40, color: '#2D9596' }} />,
-        title: 'Documentation',
-        description: 'Browse guides and how-to articles for your role.',
-        action: 'View Guides',
-        color: '#2D9596',
-        comingSoon: true,
-    },
-    {
-        icon: <BugReportIcon sx={{ fontSize: 40, color: '#f57c00' }} />,
-        title: 'Report Issue',
-        description: 'Something broken? Tell us what happened.',
-        action: 'Report Now',
-        color: '#f57c00',
-        comingSoon: false,
-        isReport: true,
-    },
-    {
-        icon: <ContactSupportIcon sx={{ fontSize: 40, color: '#1565c0' }} />,
-        title: 'Contact Admin',
-        description: 'Reach your clinic administrator directly.',
-        action: 'Contact',
-        color: '#1565c0',
-        comingSoon: true,
-    },
-];
-
 export const HelpPage = () => {
+    const { t } = useLocale();
     const user = useSelector(selectCurrentUser);
     const [reportOpen, setReportOpen] = useState(false);
-
-    const role = user?.role ?? 'doctor';
-    const faqs = FAQ_BY_ROLE[role] ?? FAQ_BY_ROLE.doctor;
+    const faqs = [...FAQs.common, ...(FAQs[user?.role] ?? [])];
 
     return (
-        <>
-            <Helmet><title>Help & Support | SAKINAH</title></Helmet>
-
-            {/* Header */}
-            <Box sx={{ mb: 4 }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1 }}>
-                    <HelpOutlineIcon sx={{ color: '#2D9596', fontSize: 32 }} />
-                    <Typography variant="h4" fontWeight={700}>Help & Support</Typography>
-                </Box>
-                <Typography variant="body1" color="text.secondary">
-                    Get help, report issues, or contact your system administrator.
-                </Typography>
-            </Box>
-
-            {/* Three Cards */}
-            <Grid container spacing={3} sx={{ mb: 5 }}>
-                {CARDS.map((card) => (
-                    <Grid item xs={12} sm={4} key={card.title}>
-                        <Paper
-                            elevation={0}
-                            sx={{
-                                p: 3,
-                                borderRadius: 3,
-                                border: '1px solid',
-                                borderColor: 'divider',
-                                height: '100%',
-                                display: 'flex',
-                                flexDirection: 'column',
-                                alignItems: 'center',
-                                textAlign: 'center',
-                                gap: 1.5,
-                                transition: 'box-shadow 0.2s',
-                                '&:hover': { boxShadow: '0 4px 20px rgba(0,0,0,0.08)' },
-                            }}
-                        >
-                            {card.icon}
-                            <Box>
-                                <Typography variant="h6" fontWeight={700} gutterBottom>
-                                    {card.title}
-                                </Typography>
-                                <Typography variant="body2" color="text.secondary">
-                                    {card.description}
-                                </Typography>
-                            </Box>
-                            <Box sx={{ mt: 'auto', pt: 1 }}>
-                                {card.comingSoon ? (
-                                    <Button
-                                        variant="outlined"
-                                        disabled
-                                        endIcon={<Chip label="Soon" size="small" sx={{ height: 18, fontSize: '0.6rem', bgcolor: '#f0f0f0' }} />}
-                                        sx={{ borderColor: card.color, color: card.color, opacity: 0.5 }}
-                                    >
-                                        {card.action}
-                                    </Button>
-                                ) : (
-                                    <Button
-                                        variant="contained"
-                                        onClick={() => setReportOpen(true)}
-                                        sx={{ bgcolor: card.color, '&:hover': { bgcolor: '#e65100' } }}
-                                    >
-                                        {card.action}
-                                    </Button>
-                                )}
-                            </Box>
-                        </Paper>
-                    </Grid>
-                ))}
-            </Grid>
-
-            {/* FAQ Section */}
+        <Stack component="section" spacing={3}>
+            <title>{t('Help & support | Sakinah', 'المساعدة والدعم | سكينة')}</title>
             <Box>
-                <Divider sx={{ mb: 3 }} />
-                <Typography variant="h5" fontWeight={700} gutterBottom>
-                    Frequently Asked Questions
-                </Typography>
-                <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-                    Showing questions relevant to your role:{' '}
-                    <Chip label={role} size="small" sx={{ textTransform: 'capitalize', fontSize: '0.7rem' }} />
-                </Typography>
-
-                {faqs.map((faq, i) => (
-                    <Accordion
-                        key={i}
-                        elevation={0}
-                        disableGutters
-                        sx={{
-                            border: '1px solid',
-                            borderColor: 'divider',
-                            borderRadius: '8px !important',
-                            mb: 1,
-                            '&:before': { display: 'none' },
-                        }}
-                    >
-                        <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ borderRadius: 2 }}>
-                            <Typography variant="body1" fontWeight={500}>
-                                {faq.q}
-                            </Typography>
+                <Typography component="h1" variant="h4" gutterBottom>{t('Help & support', 'المساعدة والدعم')}</Typography>
+                <Typography color="text.secondary">{t('Learn how the Sakinah demo works and record sample issues.', 'تعرّف على طريقة عمل نسخة سكينة التجريبية وسجّل مشكلات تجريبية.')}</Typography>
+            </Box>
+            <Alert severity="info">{t('This public demo does not send reports to a clinic or administrator.', 'هذه النسخة العامة لا ترسل البلاغات إلى عيادة أو مدير نظام.')}</Alert>
+            <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
+                <Stack direction={{ xs: 'column', sm: 'row' }}   sx={{ alignItems: { sm: 'center' }, justifyContent: "space-between", gap: 2 }}>
+                    <Box>
+                        <Typography component="h2" variant="h6">{t('Report an issue', 'الإبلاغ عن مشكلة')}</Typography>
+                        <Typography color="text.secondary">{t('Save a fictional report to the audit log on this device.', 'احفظ بلاغًا وهميًا في سجل التدقيق على هذا الجهاز.')}</Typography>
+                    </Box>
+                    <Button variant="contained" startIcon={<BugReportIcon />} onClick={() => setReportOpen(true)}>
+                        {t('Open report form', 'فتح نموذج البلاغ')}
+                    </Button>
+                </Stack>
+            </Paper>
+            <Box>
+                <Typography component="h2" variant="h5" gutterBottom>{t('Frequently asked questions', 'الأسئلة الشائعة')}</Typography>
+                {user?.role && <Typography sx={{ mb: 2 }} color="text.secondary">{t('Current demo role:', 'الدور التجريبي الحالي:')} {roleName(user.role, t)}</Typography>}
+                {faqs.map(([question, answer], i) => (
+                    <Accordion key={question[0]} variant="outlined" disableGutters sx={{ mb: 1 }}>
+                        <AccordionSummary expandIcon={<ExpandMoreIcon />} id={`faq-${i}`} aria-controls={`faq-panel-${i}`}>
+                            <Typography component="h3" variant="subtitle1" sx={{ fontWeight: 650 }} >{t(...question)}</Typography>
                         </AccordionSummary>
-                        <AccordionDetails>
-                            <Typography variant="body2" color="text.secondary" lineHeight={1.7}>
-                                {faq.a}
-                            </Typography>
-                        </AccordionDetails>
+                        <AccordionDetails><Typography color="text.secondary">{t(...answer)}</Typography></AccordionDetails>
                     </Accordion>
                 ))}
             </Box>
-
             <ReportIssueModal open={reportOpen} onClose={() => setReportOpen(false)} />
-        </>
+        </Stack>
     );
 };

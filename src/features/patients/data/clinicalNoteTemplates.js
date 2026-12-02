@@ -97,18 +97,13 @@ Specific questions / services requested:`,
     },
     {
         key: 'sick_leave',
-        label: 'Sick Leave Certificate',
-        content: `This is to certify that the above-named patient was examined on [DATE] and found to be unfit for work due to:
+        label: 'Sick Leave Assessment Notes',
+        content: `Demo draft only; not an official certificate.
 
-Diagnosis:
-
-Recommended rest period: ___ day(s)
-
-From: ____/____ / ____    To: ____/____ / ____
-
-Patient may return to work on:
-
-Additional instructions:`,
+Assessment date:
+Clinician notes:
+Decision by authorized clinician:
+Follow-up dates:`,
     },
     {
         key: 'discharge',
@@ -135,3 +130,34 @@ Discharge instructions:
 Follow-up appointment:`,
     },
 ];
+
+export const CLINICAL_TEMPLATES_AR = {
+    soap: {
+        label: 'ملاحظة SOAP',
+        content: 'الأعراض كما يصفها المريض:\nالشكوى الرئيسية:\nتاريخ الحالة الحالية:\n\nالملاحظات والفحص:\nالعلامات الحيوية:\nنتائج الفحص:\n\nالتقييم:\n\nالخطة:\nالمتابعة:',
+    },
+    progress: {
+        label: 'ملاحظة تطور الحالة',
+        content: 'الحالة منذ الزيارة السابقة:\n\nالأدوية الحالية:\n\nالتغيرات منذ الزيارة:\n\nنتائج الفحص اليوم:\n\nالتقييم والخطة:',
+    },
+    initial_consult: {
+        label: 'الاستشارة الأولية',
+        content: 'سبب الإحالة أو الاستشارة:\n\nتاريخ الحالة الحالية:\n\nالتاريخ الطبي والجراحي:\nالتاريخ العائلي والاجتماعي:\n\nالأدوية والحساسيات:\n\nمراجعة الأعراض:\n\nالفحص السريري:\n\nالانطباع والخطة:',
+    },
+    follow_up: {
+        label: 'زيارة متابعة',
+        content: 'سبب المتابعة:\n\nالتغيرات منذ الزيارة السابقة:\n\nالأعراض الحالية:\n\nالفحص:\n\nالاستجابة للعلاج:\n\nالخطة والموعد التالي:',
+    },
+    referral: {
+        label: 'ملاحظة إحالة',
+        content: 'الممارس المُحيل:\nالجهة المحال إليها:\nدرجة الاستعجال:\n\nملخص الحالة:\n\nسبب الإحالة:\n\nالسوابق والنتائج ذات الصلة:\n\nالأدوية الحالية:\n\nالمطلوب من الجهة المحال إليها:',
+    },
+    sick_leave: {
+        label: 'ملاحظات تقييم الإجازة المرضية',
+        content: 'مسودة تجريبية، لا تُعد تصريحًا رسميًا.\n\nتاريخ التقييم:\nملاحظات الممارس الصحي:\nقرار الممارس المخوّل:\nتواريخ المتابعة:',
+    },
+    discharge: {
+        label: 'ملخص الخروج',
+        content: 'تاريخ الدخول:\nتاريخ الخروج:\nمدة الإقامة:\n\nتشخيص الدخول:\nتشخيص الخروج:\n\nملخص مسار العلاج:\n\nالإجراءات:\n\nالحالة عند الخروج:\n\nالأدوية عند الخروج:\n\nالتعليمات وموعد المتابعة:',
+    },
+};

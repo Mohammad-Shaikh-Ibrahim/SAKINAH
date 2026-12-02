@@ -1,6 +1,5 @@
 import { v4 as uuidv4 } from 'uuid';
 import { secureStore } from '../../../shared/utils/secureStore';
-import { logger } from '../../../shared/utils/logger';
 
 const STORAGE_KEY = 'documents_db_v1';
 

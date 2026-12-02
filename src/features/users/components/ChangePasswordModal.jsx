@@ -1,6 +1,7 @@
+import { useLocale } from '@/shared/i18n';
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
-import { useForm, Controller } from 'react-hook-form';
+import { useForm, useWatch, Controller } from 'react-hook-form';
 import {
     Dialog,
     DialogTitle,
@@ -27,20 +28,20 @@ const calculatePasswordStrength = (password) => {
     return Math.min(strength, 100);
 };
 
-const getStrengthLabel = (strength) => {
-    if (strength < 40) return { label: 'Weak', color: 'error' };
-    if (strength < 70) return { label: 'Medium', color: 'warning' };
-    return { label: 'Strong', color: 'success' };
+const getStrengthLabel = (strength, t) => {
+    if (strength < 40) return { label: t('Weak', 'ضعيفة'), color: 'error' };
+    if (strength < 70) return { label: t('Medium', 'متوسطة'), color: 'warning' };
+    return { label: t('Strong', 'قوية'), color: 'success' };
 };
 
 const ChangePasswordModal = ({ open, onClose, onSuccess }) => {
+    const { t } = useLocale();
     const [showSuccess, setShowSuccess] = useState(false);
     const changePassword = useChangePassword();
 
     const {
         control,
         handleSubmit,
-        watch,
         reset,
         formState: { errors },
     } = useForm({
@@ -51,9 +52,9 @@ const ChangePasswordModal = ({ open, onClose, onSuccess }) => {
         },
     });
 
-    const newPassword = watch('newPassword');
+    const newPassword = useWatch({ control, name: 'newPassword' });
     const passwordStrength = calculatePasswordStrength(newPassword || '');
-    const strengthInfo = getStrengthLabel(passwordStrength);
+    const strengthInfo = getStrengthLabel(passwordStrength, t);
 
     const onSubmit = async (data) => {
         try {
@@ -82,18 +83,18 @@ const ChangePasswordModal = ({ open, onClose, onSuccess }) => {
     return (
         <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
             <form onSubmit={handleSubmit(onSubmit)}>
-                <DialogTitle>Change Password</DialogTitle>
+                <DialogTitle>{t("Change Password", "تغيير كلمة المرور")}</DialogTitle>
 
                 <DialogContent dividers>
                     {showSuccess && (
                         <Alert severity="success" sx={{ mb: 2 }}>
-                            Password changed successfully!
+                            {t("Password changed successfully!", "تم تغيير كلمة المرور.")}
                         </Alert>
                     )}
 
                     {changePassword.error && (
                         <Alert severity="error" sx={{ mb: 2 }}>
-                            {changePassword.error.message || 'Failed to change password'}
+                            {changePassword.error.message || t("Failed to change password", "تعذّر تغيير كلمة المرور")}
                         </Alert>
                     )}
 
@@ -102,12 +103,12 @@ const ChangePasswordModal = ({ open, onClose, onSuccess }) => {
                             name="currentPassword"
                             control={control}
                             rules={{
-                                required: 'Current password is required',
+                                required: t("Current password is required", "كلمة المرور الحالية مطلوبة"),
                             }}
                             render={({ field }) => (
                                 <TextField
                                     {...field}
-                                    label="Current Password"
+                                    label={t("Current Password", "كلمة المرور الحالية")}
                                     type="password"
                                     fullWidth
                                     error={!!errors.currentPassword}
@@ -121,30 +122,30 @@ const ChangePasswordModal = ({ open, onClose, onSuccess }) => {
                             name="newPassword"
                             control={control}
                             rules={{
-                                required: 'New password is required',
+                                required: t("New password is required", "كلمة المرور الجديدة مطلوبة"),
                                 minLength: {
                                     value: 8,
-                                    message: 'Password must be at least 8 characters',
+                                    message: t("Password must be at least 8 characters", "يجب ألّا تقل كلمة المرور عن ٨ أحرف"),
                                 },
                                 validate: {
                                     hasUppercase: (value) =>
                                         /[A-Z]/.test(value) ||
-                                        'Password must contain an uppercase letter',
+                                        t("Password must contain an uppercase letter", "يجب أن تتضمن كلمة المرور حرفًا لاتينيًا كبيرًا"),
                                     hasLowercase: (value) =>
                                         /[a-z]/.test(value) ||
-                                        'Password must contain a lowercase letter',
+                                        t("Password must contain a lowercase letter", "يجب أن تتضمن كلمة المرور حرفًا لاتينيًا صغيرًا"),
                                     hasNumber: (value) =>
                                         /[0-9]/.test(value) ||
-                                        'Password must contain a number',
+                                        t("Password must contain a number", "يجب أن تتضمن كلمة المرور رقمًا"),
                                     notSameAsCurrent: (value, formValues) =>
                                         value !== formValues.currentPassword ||
-                                        'New password must be different from current',
+                                        t("New password must be different from current", "يجب أن تختلف كلمة المرور الجديدة عن الحالية"),
                                 },
                             }}
                             render={({ field }) => (
                                 <TextField
                                     {...field}
-                                    label="New Password"
+                                    label={t("New Password", "كلمة المرور الجديدة")}
                                     type="password"
                                     fullWidth
                                     error={!!errors.newPassword}
@@ -165,7 +166,7 @@ const ChangePasswordModal = ({ open, onClose, onSuccess }) => {
                                     }}
                                 >
                                     <Typography variant="caption" color="text.secondary">
-                                        Password Strength
+                                        {t("Password Strength", "قوة كلمة المرور")}
                                     </Typography>
                                     <Typography
                                         variant="caption"
@@ -187,14 +188,14 @@ const ChangePasswordModal = ({ open, onClose, onSuccess }) => {
                             name="confirmPassword"
                             control={control}
                             rules={{
-                                required: 'Please confirm your password',
+                                required: t("Please confirm your password", "يرجى تأكيد كلمة المرور"),
                                 validate: (value) =>
-                                    value === newPassword || 'Passwords must match',
+                                    value === newPassword || t("Passwords must match", "يجب أن تتطابق كلمتا المرور"),
                             }}
                             render={({ field }) => (
                                 <TextField
                                     {...field}
-                                    label="Confirm New Password"
+                                    label={t("Confirm New Password", "تأكيد كلمة المرور الجديدة")}
                                     type="password"
                                     fullWidth
                                     error={!!errors.confirmPassword}
@@ -208,7 +209,7 @@ const ChangePasswordModal = ({ open, onClose, onSuccess }) => {
 
                 <DialogActions>
                     <Button onClick={handleClose} disabled={changePassword.isPending}>
-                        Cancel
+                        {t("Cancel", "إلغاء")}
                     </Button>
                     <Button
                         type="submit"
@@ -220,7 +221,7 @@ const ChangePasswordModal = ({ open, onClose, onSuccess }) => {
                             ) : null
                         }
                     >
-                        Change Password
+                        {t("Change Password", "تغيير كلمة المرور")}
                     </Button>
                 </DialogActions>
             </form>

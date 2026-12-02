@@ -9,7 +9,7 @@ export const FormGrid = styled(Box)`
   width: 100%;
 
   @media (min-width: 600px) {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 `;
 
@@ -29,7 +29,7 @@ export const FullWidthField = styled(FormField)`
 
 // Section Card Wrapper
 export const FormSection = styled(Paper)`
-  padding: 24px;
+  padding: clamp(16px, 4vw, 24px);
   margin-bottom: 24px;
   border-radius: 12px;
   border: 1px solid ${props => props.theme.palette.divider};
@@ -39,16 +39,16 @@ export const FormSection = styled(Paper)`
 
 // Sticky Footer Wrapper
 export const FormFooter = styled(Box)`
-  position: fixed;
+  position: sticky;
   bottom: 0;
-  left: 0;
-  right: 0;
-  padding: 16px 24px;
+  padding: 12px clamp(10px, 3vw, 24px);
   background-color: ${props => props.theme.palette.background.paper};
   border-top: 1px solid ${props => props.theme.palette.divider};
   display: flex;
   justify-content: flex-end;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 8px;
   box-shadow: 0 -4px 20px rgba(0,0,0,0.05);
-  z-index: 1000;
+  z-index: 1;
+  border-radius: 8px;
 `;

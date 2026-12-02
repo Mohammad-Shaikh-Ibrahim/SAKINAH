@@ -1,81 +1,20 @@
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Box, Typography, Button, Paper } from '@mui/material';
-import HourglassTopIcon from '@mui/icons-material/HourglassTop';
-import { Helmet } from 'react-helmet-async';
+import { useDispatch } from 'react-redux';
+import { Link as RouterLink } from 'react-router-dom';
+import { Alert, Button } from '@mui/material';
+import { useLocale } from '@/shared/i18n';
+import { AuthLayout } from '../components/AuthLayout';
+import { clearPendingRegistration } from '../store/authSlice';
 
 export const SignUpPendingPage = () => {
-    const navigate = useNavigate();
-
+    const { t } = useLocale();
+    const dispatch = useDispatch();
     return (
-        <>
-            <Helmet>
-                <title>Account Pending Approval | SAKINAH</title>
-            </Helmet>
-            <Box
-                sx={{
-                    minHeight: '100vh',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    bgcolor: 'background.default',
-                    px: 2,
-                }}
-            >
-                <Paper
-                    elevation={0}
-                    sx={{
-                        maxWidth: 480,
-                        width: '100%',
-                        p: { xs: 4, sm: 6 },
-                        borderRadius: 4,
-                        border: '1px solid',
-                        borderColor: 'divider',
-                        textAlign: 'center',
-                    }}
-                >
-                    <Box
-                        sx={{
-                            width: 72,
-                            height: 72,
-                            borderRadius: '50%',
-                            bgcolor: '#2D959615',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            mx: 'auto',
-                            mb: 3,
-                        }}
-                    >
-                        <HourglassTopIcon sx={{ fontSize: 36, color: '#2D9596' }} />
-                    </Box>
-
-                    <Typography variant="h5" fontWeight={700} gutterBottom>
-                        Account Pending Approval
-                    </Typography>
-
-                    <Typography variant="body1" color="text.secondary" sx={{ mb: 1 }}>
-                        Your account has been created successfully.
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary" sx={{ mb: 4 }}>
-                        For security, all new accounts require administrator activation before you can sign in.
-                        Please contact your clinic administrator to activate your account and assign your role.
-                    </Typography>
-
-                    <Button
-                        variant="contained"
-                        onClick={() => navigate('/signin')}
-                        sx={{
-                            bgcolor: '#2D9596',
-                            '&:hover': { bgcolor: '#267D7E' },
-                            borderRadius: 2,
-                            px: 4,
-                        }}
-                    >
-                        Back to Sign In
-                    </Button>
-                </Paper>
-            </Box>
-        </>
+        <AuthLayout title={t('Sample request created', 'تم إنشاء الطلب التجريبي')}
+            subtitle={t('The fictional request is in the local demo approval queue.', 'أُضيف الطلب الوهمي إلى قائمة الموافقة التجريبية على هذا المتصفح.')}>
+            <Alert severity="info">{t('To try the approval workflow, open the Administrator demo and go to User Management.', 'لتجربة الموافقة، افتح دور مدير النظام التجريبي ثم انتقل إلى إدارة المستخدمين.')}</Alert>
+            <Button component={RouterLink} to="/signin" variant="contained" onClick={() => dispatch(clearPendingRegistration())}>
+                {t('Back to demo roles', 'العودة إلى الأدوار التجريبية')}
+            </Button>
+        </AuthLayout>
     );
 };

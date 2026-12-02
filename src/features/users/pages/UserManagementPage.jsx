@@ -1,3 +1,4 @@
+import { useLocale } from '@/shared/i18n';
 import React, { useState } from 'react';
 import {
     Box,
@@ -35,7 +36,7 @@ import {
     Refresh as RefreshIcon,
     LockReset as LockResetIcon,
 } from '@mui/icons-material';
-import { format } from 'date-fns';
+import { formatAuditDate, paginationLabels, roleName } from '../model/displayLabels';
 import styled from 'styled-components';
 import {
     useUsers,
@@ -77,6 +78,7 @@ const FiltersBox = styled(Box)`
 `;
 
 const UserManagementPage = () => {
+    const { t, locale } = useLocale();
     const dispatch = useDispatch();
     // State
     const [page, setPage] = useState(0);
@@ -164,16 +166,16 @@ const UserManagementPage = () => {
 
     const handleResetPassword = async () => {
         if (!newPassword || newPassword.length < 6) {
-            dispatch(showToast({ message: 'Password must be at least 6 characters', severity: 'warning' }));
+            dispatch(showToast({ message: t("Password must be at least 6 characters", "يجب ألّا تقل كلمة المرور عن ٦ أحرف"), severity: 'warning' }));
             return;
         }
         try {
             await resetPassword.mutateAsync({ userId: resetTarget.id, newPassword });
-            dispatch(showToast({ message: `Password reset for ${resetTarget.fullName}. They must change it on next login.`, severity: 'success' }));
+            dispatch(showToast({ message: t(`Sample password reset for ${resetTarget.fullName}.`, `تمت إعادة تعيين كلمة المرور التجريبية لـ ${resetTarget.fullName}.`), severity: 'success' }));
             setResetTarget(null);
             setNewPassword('');
-        } catch (e) {
-            dispatch(showToast({ message: e.message || 'Reset failed', severity: 'error' }));
+        } catch {
+            dispatch(showToast({ message: t('Sample password reset failed', 'تعذّرت إعادة تعيين كلمة المرور التجريبية'), severity: 'error' }));
         }
     };
 
@@ -185,10 +187,10 @@ const UserManagementPage = () => {
             <PageHeader>
                 <Box>
                     <Typography variant="h4" gutterBottom>
-                        User Management
+                        {t("User Management", "إدارة المستخدمين")}
                     </Typography>
                     <Typography variant="body2" color="text.secondary">
-                        Manage staff accounts and permissions
+                        {t("Manage staff accounts and permissions", "إدارة حسابات الموظفين وصلاحياتهم")}
                     </Typography>
                 </Box>
                 <Button
@@ -196,7 +198,7 @@ const UserManagementPage = () => {
                     startIcon={<AddIcon />}
                     onClick={() => handleOpenForm()}
                 >
-                    Add User
+                    {t("Add User", "إضافة مستخدم")}
                 </Button>
             </PageHeader>
 
@@ -205,55 +207,55 @@ const UserManagementPage = () => {
                 <FiltersBox>
                     <TextField
                         size="small"
-                        placeholder="Search by name or email..."
+                        placeholder={t("Search by name or email...", "البحث بالاسم أو البريد الإلكتروني…")}
                         value={search}
                         onChange={handleSearchChange}
-                        InputProps={{
+                        slotProps={{ input: {
                             startAdornment: (
                                 <SearchIcon
                                     sx={{ mr: 1, color: 'text.secondary' }}
                                 />
                             ),
-                        }}
+                        } }}
                         sx={{ minWidth: 250 }}
                     />
 
                     <FormControl size="small" sx={{ minWidth: 150 }}>
-                        <InputLabel>Role</InputLabel>
+                        <InputLabel>{t("Role", "الدور")}</InputLabel>
                         <Select
                             value={roleFilter}
                             onChange={(e) => {
                                 setRoleFilter(e.target.value);
                                 setPage(0);
                             }}
-                            label="Role"
+                            label={t("Role", "الدور")}
                         >
-                            <MenuItem value="">All Roles</MenuItem>
+                            <MenuItem value="">{t("All Roles", "جميع الأدوار")}</MenuItem>
                             {ROLE_OPTIONS.map((option) => (
                                 <MenuItem key={option.value} value={option.value}>
-                                    {option.label}
+                                    {roleName(option.value, t)}
                                 </MenuItem>
                             ))}
                         </Select>
                     </FormControl>
 
                     <FormControl size="small" sx={{ minWidth: 150 }}>
-                        <InputLabel>Status</InputLabel>
+                        <InputLabel>{t("Status", "الحالة")}</InputLabel>
                         <Select
                             value={statusFilter}
                             onChange={(e) => {
                                 setStatusFilter(e.target.value);
                                 setPage(0);
                             }}
-                            label="Status"
+                            label={t("Status", "الحالة")}
                         >
-                            <MenuItem value="">All Status</MenuItem>
-                            <MenuItem value="active">Active</MenuItem>
-                            <MenuItem value="inactive">Inactive</MenuItem>
+                            <MenuItem value="">{t("All Status", "جميع الحالات")}</MenuItem>
+                            <MenuItem value="active">{t("Active", "نشط")}</MenuItem>
+                            <MenuItem value="inactive">{t("Inactive", "غير نشط")}</MenuItem>
                         </Select>
                     </FormControl>
 
-                    <Tooltip title="Refresh">
+                    <Tooltip title={t("Refresh", "تحديث")}>
                         <IconButton onClick={() => refetch()}>
                             <RefreshIcon />
                         </IconButton>
@@ -264,7 +266,7 @@ const UserManagementPage = () => {
             {/* Error display */}
             {error && (
                 <Alert severity="error" sx={{ mb: 2 }}>
-                    {error.message || 'Failed to load users'}
+                    {error.message || t("Failed to load users", "تعذّر تحميل المستخدمين")}
                 </Alert>
             )}
 
@@ -273,12 +275,12 @@ const UserManagementPage = () => {
                 <Table>
                     <TableHead>
                         <TableRow>
-                            <TableCell>User</TableCell>
-                            <TableCell>Email</TableCell>
-                            <TableCell>Role</TableCell>
-                            <TableCell>Status</TableCell>
-                            <TableCell>Last Login</TableCell>
-                            <TableCell align="right">Actions</TableCell>
+                            <TableCell>{t("User", "المستخدم")}</TableCell>
+                            <TableCell>{t("Email", "البريد الإلكتروني")}</TableCell>
+                            <TableCell>{t("Role", "الدور")}</TableCell>
+                            <TableCell>{t("Status", "الحالة")}</TableCell>
+                            <TableCell>{t("Last Login", "آخر تسجيل دخول")}</TableCell>
+                            <TableCell align="right">{t("Actions", "الإجراءات")}</TableCell>
                         </TableRow>
                     </TableHead>
                     <TableBody>
@@ -292,7 +294,7 @@ const UserManagementPage = () => {
                             <TableRow>
                                 <TableCell colSpan={6} align="center">
                                     <Typography color="text.secondary">
-                                        No users found
+                                        {t("No users found", "لم يُعثر على مستخدمين")}
                                     </Typography>
                                 </TableCell>
                             </TableRow>
@@ -302,7 +304,7 @@ const UserManagementPage = () => {
                                     <TableCell>
                                         <Stack
                                             direction="row"
-                                            alignItems="center"
+                                            sx={{ alignItems: "center" }}
                                             spacing={2}
                                         >
                                             <Avatar
@@ -346,19 +348,16 @@ const UserManagementPage = () => {
                                     </TableCell>
                                     <TableCell>
                                         {user.lastLogin
-                                            ? format(
-                                                  new Date(user.lastLogin),
-                                                  'MMM d, yyyy h:mm a'
-                                              )
-                                            : 'Never'}
+                                            ? formatAuditDate(user.lastLogin, locale, { dateStyle: 'medium', timeStyle: 'short' })
+                                            : t("Never", "أبدًا")}
                                     </TableCell>
                                     <TableCell align="right">
                                         <Stack
                                             direction="row"
                                             spacing={1}
-                                            justifyContent="flex-end"
+                                            sx={{ justifyContent: "flex-end" }}
                                         >
-                                            <Tooltip title="Edit">
+                                            <Tooltip title={t("Edit", "تعديل")}>
                                                 <IconButton
                                                     size="small"
                                                     onClick={() => handleOpenForm(user)}
@@ -367,11 +366,11 @@ const UserManagementPage = () => {
                                                 </IconButton>
                                             </Tooltip>
 
-                                            <Tooltip title="Reset Password">
+                                            <Tooltip title={t("Reset Password", "إعادة تعيين كلمة المرور")}>
                                                 <IconButton
                                                     size="small"
                                                     color="info"
-                                                    aria-label="reset password"
+                                                    aria-label={t("reset password", "إعادة تعيين كلمة المرور")}
                                                     onClick={() => { setResetTarget(user); setNewPassword(''); }}
                                                 >
                                                     <LockResetIcon fontSize="small" />
@@ -379,7 +378,7 @@ const UserManagementPage = () => {
                                             </Tooltip>
 
                                             {user.isActive ? (
-                                                <Tooltip title="Deactivate">
+                                                <Tooltip title={t("Deactivate", "تعطيل")}>
                                                     <IconButton
                                                         size="small"
                                                         color="warning"
@@ -396,7 +395,7 @@ const UserManagementPage = () => {
                                                     </IconButton>
                                                 </Tooltip>
                                             ) : (
-                                                <Tooltip title="Activate">
+                                                <Tooltip title={t("Activate", "تفعيل")}>
                                                     <IconButton
                                                         size="small"
                                                         color="success"
@@ -414,7 +413,7 @@ const UserManagementPage = () => {
                                                 </Tooltip>
                                             )}
 
-                                            <Tooltip title="Delete">
+                                            <Tooltip title={t("Delete", "حذف")}>
                                                 <IconButton
                                                     size="small"
                                                     color="error"
@@ -439,6 +438,7 @@ const UserManagementPage = () => {
                 </Table>
 
                 <TablePagination
+                            {...paginationLabels(t, locale)}
                     component="div"
                     count={total}
                     page={page}
@@ -459,39 +459,38 @@ const UserManagementPage = () => {
 
             {/* Reset Password Dialog */}
             <Dialog open={!!resetTarget} onClose={() => setResetTarget(null)} maxWidth="xs" fullWidth>
-                <DialogTitle fontWeight="bold">Reset Password</DialogTitle>
+                <DialogTitle sx={{ fontWeight: "bold" }} >{t("Reset Password", "إعادة تعيين كلمة المرور")}</DialogTitle>
                 <DialogContent>
                     <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                        Set a new temporary password for <strong>{resetTarget?.fullName}</strong>.
-                        They will be required to change it on next login.
+                        {t("Set a new temporary password for", "تعيين كلمة مرور مؤقتة لـ")} <strong>{resetTarget?.fullName}</strong>{t(". Use a fictional password only.", ". استخدم كلمة مرور وهمية فقط.")}
                     </Typography>
                     <TextField
                         autoFocus
                         fullWidth
-                        label="New Password"
+                        label={t("New Password", "كلمة المرور الجديدة")}
                         type={showPwd ? 'text' : 'password'}
                         value={newPassword}
                         onChange={(e) => setNewPassword(e.target.value)}
-                        InputProps={{
+                        slotProps={{ input: {
                             endAdornment: (
                                 <InputAdornment position="end">
-                                    <IconButton size="small" onClick={() => setShowPwd(p => !p)}>
+                                    <IconButton aria-label={showPwd ? t("Hide sample password", "إخفاء كلمة المرور التجريبية") : t("Show sample password", "إظهار كلمة المرور التجريبية")} size="small" onClick={() => setShowPwd(p => !p)}>
                                         {showPwd ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}
                                     </IconButton>
                                 </InputAdornment>
                             )
-                        }}
-                        helperText="Minimum 6 characters"
+                        } }}
+                        helperText={t("Minimum 6 characters", "٦ أحرف على الأقل")}
                     />
                 </DialogContent>
                 <DialogActions sx={{ px: 3, pb: 2 }}>
-                    <Button onClick={() => setResetTarget(null)} color="inherit">Cancel</Button>
+                    <Button onClick={() => setResetTarget(null)} color="inherit">{t("Cancel", "إلغاء")}</Button>
                     <Button
                         variant="contained"
                         onClick={handleResetPassword}
                         disabled={resetPassword.isPending || newPassword.length < 6}
                     >
-                        Reset Password
+                        {t("Reset Password", "إعادة تعيين كلمة المرور")}
                     </Button>
                 </DialogActions>
             </Dialog>
@@ -503,24 +502,24 @@ const UserManagementPage = () => {
                 onConfirm={handleConfirmAction}
                 title={
                     confirmAction?.type === 'delete'
-                        ? 'Delete User'
+                        ? t("Delete User", "حذف المستخدم")
                         : confirmAction?.type === 'deactivate'
-                        ? 'Deactivate User'
-                        : 'Activate User'
+                        ? t("Deactivate User", "تعطيل المستخدم")
+                        : t("Activate User", "تفعيل المستخدم")
                 }
                 message={
                     confirmAction?.type === 'delete'
-                        ? `Are you sure you want to delete "${confirmAction?.userName}"? This action cannot be undone.`
+                        ? t(`Delete “${confirmAction?.userName}”? This cannot be undone.`, `هل تريد حذف «${confirmAction?.userName}»؟ لا يمكن التراجع عن ذلك.`)
                         : confirmAction?.type === 'deactivate'
-                        ? `Are you sure you want to deactivate "${confirmAction?.userName}"? They will no longer be able to log in.`
-                        : `Are you sure you want to activate "${confirmAction?.userName}"? They will be able to log in again.`
+                        ? t(`Deactivate “${confirmAction?.userName}” in this browser?`, `هل تريد تعطيل «${confirmAction?.userName}» على هذا المتصفح؟`)
+                        : t(`Activate “${confirmAction?.userName}” in this browser?`, `هل تريد تفعيل «${confirmAction?.userName}» على هذا المتصفح؟`)
                 }
                 confirmText={
                     confirmAction?.type === 'delete'
-                        ? 'Delete'
+                        ? t("Delete", "حذف")
                         : confirmAction?.type === 'deactivate'
-                        ? 'Deactivate'
-                        : 'Activate'
+                        ? t("Deactivate", "تعطيل")
+                        : t("Activate", "تفعيل")
                 }
                 severity={
                     confirmAction?.type === 'activate' ? 'success' : 'error'

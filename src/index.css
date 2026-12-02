@@ -1,1 +1,16 @@
-/* Global styles moved to src/shared/theme/GlobalStyles.js */
+/* Shared Sakinah primitives; component layouts live with their features. */
+:root { color-scheme: light; }
+.sk-brand { display:inline-flex; flex:none; align-items:center; gap:9px; color:#20493f; text-decoration:none; font-size:1.19rem; font-weight:820; line-height:1.12; }
+.sk-brand img { display:block; border-radius:10px; }
+.sk-brand small { display:block; font-size:.58rem; color:#53665d; margin-top:4px; font-weight:640; }
+.sk-language { display:inline-flex; align-items:center; flex:none; background:#fff; border:1px solid #cbdace; padding:3px; gap:1px; border-radius:8px; }
+.sk-language button { border:0; min-height:32px; min-width:38px; background:transparent; color:#41584c; border-radius:5px; font-weight:680; cursor:pointer; }
+.sk-language button[aria-pressed=true] { background:#dceadf; color:#20493f; font-weight:800; }
+.sk-btn { display:inline-flex; min-height:46px; align-items:center; justify-content:center; gap:9px; padding:9px 16px; border:1px solid transparent; border-radius:8px; font-weight:740; text-decoration:none; }
+.sk-primary { color:#fff; background:#20493f; }
+.sk-primary:hover { background:#356854; }
+.sk-outline { color:#20493f; background:#fff; border-color:#cbdace; }
+.sk-outline:hover { background:#e7f0e4; }
+.sk-skip { position:fixed; inset-block-start:10px; inset-inline-start:10px; transform:translateY(-180%); background:#20493f; color:#fff; padding:10px 16px; border-radius:6px; z-index:3000; }
+.sk-skip:focus { transform:none; }
+a:focus-visible,button:focus-visible,summary:focus-visible { outline:3px solid #376f5c; outline-offset:3px; }

@@ -1,89 +1,61 @@
-# SAKINAH (Patient Management System)
+# Sakinah · سكينة
 
-SAKINAH is a modern, premium Patient Management System (PMS) designed to provide a calm and efficient care experience. It features a secure authentication system, patient ownership model, and a comprehensive dashboard for recording medical history and vitals.
+A bilingual, responsive demonstration of a clinic workspace. The public build
+is for **fictional data only**. It is not secure record storage, an actual
+identity system, or a clinical decision tool.
 
-![SAKINAH Logo](logo.png)
+سكينة عرض تجريبي لمساحة عمل عيادة بالعربية والإنجليزية. استخدم بيانات افتراضية
+فقط. لا تخزّن فيه معلومات مرضى حقيقية ولا تعتمد عليه لاتخاذ قرار سريري.
 
-## 🌟 Features
+## Run | التشغيل
 
-- **Secure Authentication**: Register and login to your own private medical workspace.
-- **Patient Ownership**: Each doctor/account only sees and manages their own registered patients.
-- **Dynamic Dashboard**: Responsive patient list with search and pagination.
-- **Comprehensive Patient Intake**: Record detailed patient demographics, chief complaints, vitals, and symptoms.
-- **Medical History**: Track patient progress through chronological visit logs.
-- **Premium UI/UX**: Built with a "peace in care" aesthetic using Material UI (MUI) and custom animations.
-- **Safety First**: Confirmation modals for critical actions like logout and patient deletion.
+Use Node 24 (see `.nvmrc`).
 
-## 🚀 Technologies Used
-
-- **Frontend Core**: React 18, Vite
-- **State Management**: Redux Toolkit (Session and Auth)
-- **Data Fetching**: TanStack Query (React Query)
-- **UI Framework**: Material UI (MUI)
-- **Styling**: Emotion, styled-components
-- **Routing**: React Router 6
-- **Form Handling**: React Hook Form
-- **Storage**: LocalStorage (Mock Database)
-- **Utilities**: date-fns, uuid, react-helmet-async
-
-## 🛠️ Project Structure
-
-The project follows a feature-based architecture:
-
-```text
-SAKINAH/
-├── src/
-│   ├── app/                # Global app logic (router, layouts, providers)
-│   ├── features/           # Modular features
-│   │   ├── auth/           # Login, Registration, Session management
-│   │   ├── patients/       # Patient lists, forms, details, medical history
-│   │   └── landing/        # Landing page and navigation
-│   ├── shared/             # Reusable UI components and utilities
-│   ├── App.jsx             # Root component
-│   └── main.jsx            # Entry point
-└── public/                 # Static assets (logo, background images)
+```sh
+npm ci
+npm run dev
+npm run check
 ```
 
-## 📦 Getting Started
+Choose **Open the demo**, then a sample role. Do not enter real credentials or
+upload real patient documents. Language selection is available on the landing,
+demo entry, and workspace screens and is remembered in the browser.
 
-### Prerequisites
+اختر **افتح النسخة التجريبية** ثم دورًا تجريبيًا. لا تُدخل بيانات دخول أو
+مستندات مرضى حقيقية. يمكنك تبديل اللغة من الواجهة ويُحفظ اختيارك في المتصفح.
 
-- Node.js (v16.x or later)
-- npm
+## Structure | الهيكل
 
-### Installation
+- `src/app/`: route tree, providers and shared workspace layout.
+- `src/features/`: feature-owned UI, data hooks and demo repositories.
+- `src/shared/`: branding, locale utilities, theme, reusable UI and helpers.
+- `public/sakinah-mark.svg`: visual mark used in the interface and browser tab.
+- `docs/BACKEND_PLAN.md`: English and Arabic backend plan with release gates.
 
-1. **Clone the repository:**
-   ```bash
-   git clone [repository-url]
-   cd SAKINAH
-   ```
+## GitHub Pages | النشر
 
-2. **Install dependencies:**
-   ```bash
-   npm install
-   ```
+The production build targets the existing `/SAKINAH/` path. The build check
+validates the static entries and the fallback for direct links. To publish once
+approved, use an authorized checkout of this repository and the existing
+`gh-pages` branch:
 
-3. **Start the development server:**
-   ```bash
-   npm run dev
-   ```
+```sh
+npm ci
+npm run check
+npm run deploy
+```
 
-The application will be available at `http://localhost:5173`.
+After publishing, verify the home page, direct dashboard routes, refreshes,
+language switching and the tab icon on the public URL. This is the demo
+artifact; do not set a production API URL on GitHub Pages.
 
-### Default Credentials (for testing)
-- **Username:** `admin@sakinah.com`
-- **Password:** `password123`
+بعد الموافقة على النشر، تحقّق من الرابط العام والروابط المباشرة وتبديل اللغة
+وأيقونة التبويب. تبقى نسخة GitHub Pages للعرض التجريبي فقط.
 
-## 🛡️ Privacy & Security
+### Browser smoke tests | اختبارات المتصفح
 
-SAKINAH uses a mock repository that simulates a real database with LocalStorage. 
-- **Patient Isolation:** Patients created by one user are strictly filtered so other users cannot see them.
-- **Ownership Verification:** All CRUD operations (Create, Read, Update, Delete) are verified against the logged-in session.
+Run `npm run build`, then `npx playwright install chromium` and
+`npm run test:e2e`. The test server serves the production files under
+`/SAKINAH/` with the same static-entry/fallback behavior as deployment.
 
-## 📝 License
-
-This project is licensed under the MIT License.
-
----
-© 2026 SAKINAH. Created with care by [Al-Shaikh](https://github.com/Mohammad-Shaikh-Ibrahim).
+شغّل البناء أولًا ثم ثبّت Chromium عبر Playwright وشغّل اختبارات المتصفح.

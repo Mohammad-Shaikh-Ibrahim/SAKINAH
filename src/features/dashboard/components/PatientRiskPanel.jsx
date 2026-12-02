@@ -1,3 +1,4 @@
+import { useLocale } from '@/shared/i18n';
 import React, { useMemo } from 'react';
 import {
     Box,
@@ -15,10 +16,10 @@ import {
     Alert,
 } from '@mui/material';
 import WarningAmberIcon from '@mui/icons-material/WarningAmber';
-import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
+import ErrorOutlineIcon from '@mui/icons-material/ErrorOutlined';
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutlined';
 import { Link as RouterLink } from 'react-router-dom';
-import { format, subDays, differenceInDays } from 'date-fns';
+import { differenceInDays } from 'date-fns';
 import { usePatients } from '../../patients/api/usePatients';
 import { useNoShowRiskMap } from '../../appointments/hooks/useAppointments';
 
@@ -46,17 +47,17 @@ function hasAbnormalVitals(vitals = []) {
 
 const RISK_ORDER = { red: 0, yellow: 1, green: 2 };
 
-function getRiskLevel(patient, aptRisk) {
+function getRiskLevel(patient, aptRisk, t) {
     const reasons = [];
 
     // Abnormal vitals → Red
     if (hasAbnormalVitals(patient.vitals)) {
-        reasons.push('Abnormal recent vitals');
+        reasons.push(t('Abnormal recent sample vitals', 'قيم حيوية تجريبية غير معتادة'));
     }
 
     // High no-show rate → Red
     if (aptRisk?.level === 'high') {
-        reasons.push(`${aptRisk.stats.missed}/${aptRisk.stats.total} appointments missed`);
+        reasons.push(t(`${aptRisk.stats.missed}/${aptRisk.stats.total} appointments missed`, `عدم حضور ${aptRisk.stats.missed} من ${aptRisk.stats.total} مواعيد`));
     }
 
     if (reasons.length > 0) {
@@ -65,7 +66,7 @@ function getRiskLevel(patient, aptRisk) {
 
     // Medium no-show → Yellow
     if (aptRisk?.level === 'medium') {
-        reasons.push(`${aptRisk.stats.missed}/${aptRisk.stats.total} appointments missed`);
+        reasons.push(t(`${aptRisk.stats.missed}/${aptRisk.stats.total} appointments missed`, `عدم حضور ${aptRisk.stats.missed} من ${aptRisk.stats.total} مواعيد`));
     }
 
     // Overdue (no visit in 90 days) → Yellow
@@ -73,26 +74,27 @@ function getRiskLevel(patient, aptRisk) {
     if (lastVisit) {
         const daysSince = differenceInDays(new Date(), new Date(lastVisit));
         if (daysSince > 90) {
-            reasons.push(`No visit in ${daysSince} days`);
+            reasons.push(t(`No visit in ${daysSince} days`, `لا زيارة منذ ${daysSince} يومًا`));
         }
     } else {
-        reasons.push('No recorded visit');
+        reasons.push(t('No recorded visit', 'لا توجد زيارة مسجّلة'));
     }
 
     if (reasons.length > 0) {
         return { color: 'yellow', reasons };
     }
 
-    return { color: 'green', reasons: ['No issues detected'] };
+    return { color: 'green', reasons: [] };
 }
 
-const LEVEL_CHIP = {
-    red:    { label: 'High Risk',   color: 'error',   icon: <ErrorOutlineIcon sx={{ fontSize: 14 }} /> },
-    yellow: { label: 'At Risk',     color: 'warning', icon: <WarningAmberIcon sx={{ fontSize: 14 }} /> },
-    green:  { label: 'Stable',      color: 'success', icon: <CheckCircleOutlineIcon sx={{ fontSize: 14 }} /> },
-};
+const levelChip = (t) => ({
+    red:    { label: t('High Risk', 'مخاطر مرتفعة'),   color: 'error',   icon: <ErrorOutlineIcon sx={{ fontSize: 14 }} /> },
+    yellow: { label: t('At Risk', 'معرّض للخطر'),     color: 'warning', icon: <WarningAmberIcon sx={{ fontSize: 14 }} /> },
+    green:  { label: t('Stable', 'مستقر'),      color: 'success', icon: <CheckCircleOutlineIcon sx={{ fontSize: 14 }} /> },
+});
 
 export const PatientRiskPanel = () => {
+    const { t } = useLocale();
     const { data: patientsData, isLoading: patientsLoading } = usePatients({ limit: 500 });
     const riskMap = useNoShowRiskMap();
 
@@ -101,12 +103,12 @@ export const PatientRiskPanel = () => {
         return patients
             .map(p => ({
                 ...p,
-                risk: getRiskLevel(p, riskMap[p.id]),
+                risk: getRiskLevel(p, riskMap[p.id], t),
             }))
             .filter(p => p.risk.color !== 'green')
             .sort((a, b) => RISK_ORDER[a.risk.color] - RISK_ORDER[b.risk.color])
             .slice(0, 10);
-    }, [patientsData, riskMap]);
+    }, [patientsData, riskMap, t]);
 
     const isLoading = patientsLoading;
 
@@ -115,36 +117,41 @@ export const PatientRiskPanel = () => {
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                     <WarningAmberIcon color="warning" />
-                    <Typography variant="h6" fontWeight="bold">Patient Risk Watch</Typography>
+                    <Typography variant="h6" sx={{ fontWeight: "bold" }} >{t("Patient Risk Watch", "مؤشرات المخاطر التجريبية")}</Typography>
                 </Box>
                 <Button size="small" component={RouterLink} to="/dashboard/patients">
-                    All Patients
+                    {t("All Patients", "جميع المرضى")}
                 </Button>
             </Box>
+
+            <Alert severity="info" sx={{ mb: 2 }}>
+                {t('Simulated examples only. Do not use these indicators for clinical decisions.', 'أمثلة محاكاة فقط. لا تستخدم هذه المؤشرات لاتخاذ قرارات سريرية.')}
+            </Alert>
 
             {isLoading ? (
                 [...Array(5)].map((_, i) => <Skeleton key={i} height={48} sx={{ mb: 0.5 }} />)
             ) : atRiskPatients.length === 0 ? (
                 <Alert severity="success" icon={<CheckCircleOutlineIcon />}>
-                    No at-risk patients detected. All patients are up to date.
+                    {t("No patients flagged in the sample data.", "لا توجد حالات تستدعي الانتباه في بيانات العرض.")}
                 </Alert>
             ) : (
-                <Table size="small">
+                <Box sx={{ overflowX: 'auto', maxWidth: '100%' }}>
+                    <Table size="small">
                     <TableHead>
                         <TableRow>
-                            <TableCell sx={{ fontWeight: 600, color: 'text.secondary' }}>Patient</TableCell>
-                            <TableCell sx={{ fontWeight: 600, color: 'text.secondary' }}>Risk</TableCell>
-                            <TableCell sx={{ fontWeight: 600, color: 'text.secondary' }}>Reason</TableCell>
+                            <TableCell sx={{ fontWeight: 600, color: 'text.secondary' }}>{t("Patient", "المريض")}</TableCell>
+                            <TableCell sx={{ fontWeight: 600, color: 'text.secondary' }}>{t("Risk", "المخاطر")}</TableCell>
+                            <TableCell sx={{ fontWeight: 600, color: 'text.secondary' }}>{t("Reason", "السبب")}</TableCell>
                             <TableCell align="right" />
                         </TableRow>
                     </TableHead>
                     <TableBody>
                         {atRiskPatients.map(p => {
-                            const chip = LEVEL_CHIP[p.risk.color];
+                            const chip = levelChip(t)[p.risk.color];
                             return (
                                 <TableRow key={p.id} hover>
                                     <TableCell>
-                                        <Typography variant="body2" fontWeight={600}>
+                                        <Typography variant="body2" sx={{ fontWeight: 600 }} >
                                             {p.firstName} {p.lastName}
                                         </Typography>
                                         <Typography variant="caption" color="text.secondary">
@@ -164,7 +171,7 @@ export const PatientRiskPanel = () => {
                                         <Tooltip title={p.risk.reasons.join(' · ')}>
                                             <Typography variant="caption" color="text.secondary" noWrap sx={{ maxWidth: 220, display: 'block' }}>
                                                 {p.risk.reasons[0]}
-                                                {p.risk.reasons.length > 1 && ` +${p.risk.reasons.length - 1} more`}
+                                                {p.risk.reasons.length > 1 && t(` +${p.risk.reasons.length - 1} more`, ` +${p.risk.reasons.length - 1} إضافية`)}
                                             </Typography>
                                         </Tooltip>
                                     </TableCell>
@@ -176,7 +183,7 @@ export const PatientRiskPanel = () => {
                                             to={`/dashboard/patients/${p.id}`}
                                             sx={{ fontSize: '0.7rem', py: 0.25 }}
                                         >
-                                            View
+                                            {t("View", "عرض")}
                                         </Button>
                                     </TableCell>
                                 </TableRow>
@@ -184,11 +191,12 @@ export const PatientRiskPanel = () => {
                         })}
                     </TableBody>
                 </Table>
+                </Box>
             )}
 
             {!isLoading && atRiskPatients.length > 0 && (
                 <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1.5, textAlign: 'right' }}>
-                    Showing top {atRiskPatients.length} at-risk patients · Risk factors: abnormal vitals, missed appointments, no visit in 90+ days
+                    {t("Showing top", "عرض أول")} {atRiskPatients.length} {t("flagged demo records.", "سجلات تجريبية مميزة.")}
                 </Typography>
             )}
         </Paper>

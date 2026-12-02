@@ -1,6 +1,7 @@
 import React from 'react';
 import { useParams, useRouteError } from 'react-router-dom';
 import { ErrorLayout } from '../../shared/ui/ErrorLayout';
+import { useLocale } from '@/shared/i18n';
 import { errorConfig } from '../../shared/config/errorConfig'; // Path relative to where this file lands
 
 // This component handles three cases:
@@ -10,6 +11,7 @@ import { errorConfig } from '../../shared/config/errorConfig'; // Path relative 
 
 export const ErrorPage = ({ forceCode }) => {
     const { code } = useParams();
+    const { t } = useLocale();
     const routeError = useRouteError(); // React Router v6 error
 
     // Determine the error code
@@ -29,13 +31,12 @@ export const ErrorPage = ({ forceCode }) => {
     // Get config or default
     const config = errorConfig[activeCode] || errorConfig['default'];
 
-    const errorDetail = routeError?.message || routeError?.toString?.() || '';
 
     return (
         <ErrorLayout
-            code={activeCode === 'default' ? 'Ooops' : config.code}
-            title={config.title}
-            message={errorDetail || config.message}
+            code={activeCode === 'default' ? '' : config.code}
+            title={t(config.title, config.titleAr)}
+            message={t(config.message, config.messageAr)}
             icon={config.icon}
             isServer={config.isServer}
         />

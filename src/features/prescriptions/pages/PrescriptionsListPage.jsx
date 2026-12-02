@@ -1,3 +1,5 @@
+import { prescriptionDate, prescriptionValue } from '../components/prescriptionLocale';
+import { useLocale } from '@/shared/i18n';
 import React, { useMemo } from 'react';
 import { Box, Typography, Button, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Chip, IconButton } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
@@ -10,6 +12,7 @@ import { selectCurrentUser } from '../../auth/store/authSlice';
 import PermissionGuard from '../../users/components/PermissionGuard';
 
 export const PrescriptionsListPage = () => {
+    const { t, locale } = useLocale();
     // All hooks must be called unconditionally before any early return
     const user = useSelector(selectCurrentUser);
     const role = user?.role;
@@ -42,7 +45,9 @@ export const PrescriptionsListPage = () => {
     return (
         <Box>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 3 }}>
-                <Typography variant="h6" fontWeight="bold">Prescription History</Typography>
+                <Typography variant="h6" sx={{
+                    fontWeight: "bold"
+                }}>{t("Prescription History","سجل الوصفات")}</Typography>
                 {canCreate && (
                     <PermissionGuard permission="prescriptions.create">
                         <Button
@@ -51,9 +56,7 @@ export const PrescriptionsListPage = () => {
                             component={RouterLink}
                             to={patientId ? `/dashboard/patients/${patientId}/prescriptions/new` : `/dashboard/prescriptions/new`}
                             size="small"
-                        >
-                            New Prescription
-                        </Button>
+                        >{t("New Prescription","وصفة جديدة")} </Button>
                     </PermissionGuard>
                 )}
             </Box>
@@ -62,24 +65,28 @@ export const PrescriptionsListPage = () => {
                 <Table>
                     <TableHead sx={{ bgcolor: 'action.hover' }}>
                         <TableRow>
-                            <TableCell>Date</TableCell>
-                            <TableCell>Medications</TableCell>
-                            <TableCell>Diagnosis</TableCell>
-                            <TableCell>Status</TableCell>
-                            <TableCell align="right">Actions</TableCell>
+                            <TableCell>{t("Date","التاريخ")}</TableCell>
+                            <TableCell>{t("Medications","الأدوية")}</TableCell>
+                            <TableCell>{t("Diagnosis","التشخيص")}</TableCell>
+                            <TableCell>{t("Status","الحالة")}</TableCell>
+                            <TableCell sx={{ textAlign: 'end' }}>{t("Actions","الإجراءات")}</TableCell>
                         </TableRow>
                     </TableHead>
                     <TableBody>
                         {isLoading ? (
                             <TableRow>
                                 <TableCell colSpan={5} align="center" sx={{ py: 4 }}>
-                                    <Typography color="text.secondary">Loading…</Typography>
+                                    <Typography sx={{
+                                        color: "text.secondary"
+                                    }}>{t("Loading…","جارٍ التحميل…")}</Typography>
                                 </TableCell>
                             </TableRow>
                         ) : prescriptions.length === 0 ? (
                             <TableRow>
                                 <TableCell colSpan={5} align="center" sx={{ py: 4 }}>
-                                    <Typography color="text.secondary">No prescriptions found.</Typography>
+                                    <Typography sx={{
+                                        color: "text.secondary"
+                                    }}>{t("No prescriptions found.","لا توجد وصفات.")}</Typography>
                                 </TableCell>
                             </TableRow>
                         ) : (
@@ -92,12 +99,12 @@ export const PrescriptionsListPage = () => {
                                             variant="body2"
                                             sx={{ color: 'primary.main', fontWeight: 'bold', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}
                                         >
-                                            {rx.prescriptionDate}
+                                            {prescriptionDate(locale, rx.prescriptionDate)}
                                         </Typography>
                                     </TableCell>
                                     <TableCell>
-                                        {rx.medications?.map(m => (
-                                            <div key={m.id}>
+                                        {rx.medications?.map((m, index) => (
+                                            <div key={m.id ?? index}>
                                                 • <strong>{m.medicationName}</strong> {m.dosage}
                                             </div>
                                         ))}
@@ -105,13 +112,13 @@ export const PrescriptionsListPage = () => {
                                     <TableCell>{rx.diagnosis}</TableCell>
                                     <TableCell>
                                         <Chip
-                                            label={rx.status}
+                                            label={prescriptionValue(t, rx.status)}
                                             size="small"
                                             color={rx.status === 'active' ? 'success' : 'default'}
                                             variant="outlined"
                                         />
                                     </TableCell>
-                                    <TableCell align="right">
+                                    <TableCell sx={{ textAlign: 'end' }}>
                                         <IconButton
                                             size="small"
                                             color="primary"

@@ -1,3 +1,5 @@
+import { appointmentDate, appointmentTime, appointmentStatus } from '../components/appointmentLocale';
+import { useLocale } from '@/shared/i18n';
 import React, { useMemo, useState } from 'react';
 import {
     Box,
@@ -20,7 +22,7 @@ import {
     Badge,
 } from '@mui/material';
 import { Helmet } from 'react-helmet-async';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutlined';
 import PersonOffIcon from '@mui/icons-material/PersonOff';
 import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty';
 import RefreshIcon from '@mui/icons-material/Refresh';
@@ -30,17 +32,17 @@ import { useAllAppointments, useUpdateAppointment } from '../hooks/useAppointmen
 import { showToast } from '../../../shared/ui/uiSlice';
 
 const STATUS_COLOR = { scheduled: 'warning', completed: 'success', cancelled: 'error', 'no-show': 'error' };
-const STATUS_LABEL = { scheduled: 'Waiting', completed: 'Seen', cancelled: 'Cancelled', 'no-show': 'No Show' };
 
 const QueueRow = ({ apt, updateMutation }) => {
+    const { t, locale } = useLocale();
     const dispatch = useDispatch();
 
     const markStatus = async (status) => {
         try {
             await updateMutation.mutateAsync({ id: apt.id, data: { status } });
-            dispatch(showToast({ message: `Marked as ${status}`, severity: 'success' }));
+            dispatch(showToast({ message: t(`Status updated: ${appointmentStatus(t, status)}`, `تم تحديث الحالة: ${appointmentStatus(t, status)}`), severity: 'success' }));
         } catch {
-            dispatch(showToast({ message: 'Failed to update status', severity: 'error' }));
+            dispatch(showToast({ message: t("Failed to update status","تعذّر تحديث الحالة"), severity: 'error' }));
         }
     };
 
@@ -49,27 +51,40 @@ const QueueRow = ({ apt, updateMutation }) => {
     return (
         <TableRow hover sx={{ opacity: apt.status === 'cancelled' ? 0.5 : 1 }}>
             <TableCell>
-                <Stack direction="row" spacing={1.5} alignItems="center">
+                <Stack direction="row" spacing={1.5} sx={{
+                    alignItems: "center"
+                }}>
                     <Avatar sx={{ width: 32, height: 32, fontSize: '0.8rem', bgcolor: 'primary.light', color: 'primary.dark' }}>
                         {apt.patientName?.[0] ?? 'P'}
                     </Avatar>
-                    <Typography variant="body2" fontWeight={600}>{apt.patientName || apt.patientId}</Typography>
+                    <Typography variant="body2" sx={{
+                        fontWeight: 600
+                    }}>{apt.patientName || apt.patientId}</Typography>
                 </Stack>
             </TableCell>
             <TableCell>
-                <Typography variant="body2" fontWeight={600}>{apt.startTime}</Typography>
+                <Typography variant="body2" sx={{
+                    fontWeight: 600
+                }}>{appointmentTime(locale, apt.startTime)}</Typography>
             </TableCell>
             <TableCell>
-                <Typography variant="body2" color="text.secondary">{apt.doctorName || '—'}</Typography>
+                <Typography variant="body2" sx={{
+                    color: "text.secondary"
+                }}>{apt.doctorName || '—'}</Typography>
             </TableCell>
             <TableCell>
-                <Typography variant="body2" color="text.secondary" sx={{ textTransform: 'capitalize' }}>
+                <Typography
+                    variant="body2"
+                    sx={{
+                        color: "text.secondary",
+                        textTransform: 'capitalize'
+                    }}>
                     {apt.type || '—'}
                 </Typography>
             </TableCell>
             <TableCell>
                 <Chip
-                    label={STATUS_LABEL[apt.status] ?? apt.status}
+                    label={apt.status === 'scheduled' ? t('Waiting', 'قيد الانتظار') : apt.status === 'completed' ? t('Seen', 'تمت المعاينة') : appointmentStatus(t, apt.status)}
                     size="small"
                     color={STATUS_COLOR[apt.status] ?? 'default'}
                     sx={{ height: 20, fontSize: '0.65rem' }}
@@ -78,7 +93,7 @@ const QueueRow = ({ apt, updateMutation }) => {
             <TableCell>
                 {isWaiting && (
                     <Stack direction="row" spacing={0.5}>
-                        <Tooltip title="Mark as Seen / Completed">
+                        <Tooltip title={t("Mark as Seen / Completed","تسجيل انتهاء الزيارة")}>
                             <IconButton
                                 size="small"
                                 color="success"
@@ -88,7 +103,7 @@ const QueueRow = ({ apt, updateMutation }) => {
                                 <CheckCircleOutlineIcon fontSize="small" />
                             </IconButton>
                         </Tooltip>
-                        <Tooltip title="Mark as No-Show">
+                        <Tooltip title={t("Mark as No-Show","تسجيل عدم الحضور")}>
                             <IconButton
                                 size="small"
                                 color="warning"
@@ -106,6 +121,7 @@ const QueueRow = ({ apt, updateMutation }) => {
 };
 
 export const WaitingRoomPage = () => {
+    const { t, locale } = useLocale();
     const today = useMemo(() => format(new Date(), 'yyyy-MM-dd'), []);
     const [filter, setFilter] = useState('scheduled');
 
@@ -126,17 +142,20 @@ export const WaitingRoomPage = () => {
 
     return (
         <>
-            <Helmet><title>Waiting Room | SAKINAH</title></Helmet>
+            <Helmet><title>{t("Waiting Room | SAKINAH","غرفة الانتظار ｜ سكينة")}</title></Helmet>
 
             {/* Header */}
             <Box sx={{ mb: 3, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 2 }}>
                 <Box>
-                    <Typography variant="h4" fontWeight="bold">Waiting Room</Typography>
-                    <Typography variant="body2" color="text.secondary">
-                        {format(new Date(), 'EEEE, MMMM do, yyyy')} — real-time queue
-                    </Typography>
+                    <Typography variant="h4" sx={{
+                        fontWeight: "bold"
+                    }}>{t("Waiting Room","غرفة الانتظار")}</Typography>
+                    <Typography variant="body2" sx={{
+                        color: "text.secondary"
+                    }}>
+                        {appointmentDate(locale, new Date(), { dateStyle: 'full' })} {t("— real-time queue","— قائمة الانتظار المباشرة")} </Typography>
                 </Box>
-                <Tooltip title="Refresh queue">
+                <Tooltip title={t("Refresh queue","تحديث الطلبات")}>
                     <IconButton onClick={() => refetch()} disabled={isFetching}>
                         <RefreshIcon sx={{ animation: isFetching ? 'spin 1s linear infinite' : 'none' }} />
                     </IconButton>
@@ -144,23 +163,38 @@ export const WaitingRoomPage = () => {
             </Box>
 
             {/* KPI Row */}
-            <Stack direction="row" spacing={2} sx={{ mb: 3 }} flexWrap="wrap">
+            <Stack
+                direction="row"
+                spacing={2}
+                sx={{
+                    flexWrap: "wrap",
+                    mb: 3
+                }}>
                 {[
-                    { label: 'Waiting',   value: waiting,  color: '#f57c00', icon: <HourglassEmptyIcon /> },
-                    { label: 'Seen',      value: seen,     color: '#388e3c', icon: <CheckCircleOutlineIcon /> },
-                    { label: 'No Shows',  value: noShows,  color: '#d32f2f', icon: <PersonOffIcon /> },
-                    { label: 'Total',     value: todayApts.length, color: '#2D9596', icon: null },
+                    { label: t("Waiting","قيد الانتظار"),   value: waiting,  color: '#f57c00', icon: <HourglassEmptyIcon /> },
+                    { label: t("Seen","تمت المعاينة"),      value: seen,     color: '#388e3c', icon: <CheckCircleOutlineIcon /> },
+                    { label: t("No Shows","حالات عدم الحضور"),  value: noShows,  color: '#d32f2f', icon: <PersonOffIcon /> },
+                    { label: t("Total","الإجمالي"),     value: todayApts.length, color: '#2D9596', icon: null },
                 ].map(({ label, value, color, icon }) => (
                     <Paper key={label} elevation={0} sx={{ p: 2, borderRadius: 3, border: '1px solid', borderColor: 'divider', minWidth: 120 }}>
-                        <Stack direction="row" spacing={1.5} alignItems="center">
+                        <Stack direction="row" spacing={1.5} sx={{
+                            alignItems: "center"
+                        }}>
                             {icon && (
                                 <Box sx={{ p: 1, borderRadius: 2, bgcolor: `${color}15`, color, display: 'flex' }}>{icon}</Box>
                             )}
                             <Box>
-                                <Typography variant="caption" color="text.secondary" fontWeight="medium">{label}</Typography>
+                                <Typography
+                                    variant="caption"
+                                    sx={{
+                                        color: "text.secondary",
+                                        fontWeight: "medium"
+                                    }}>{label}</Typography>
                                 {isLoading
                                     ? <Skeleton width={40} />
-                                    : <Typography variant="h5" fontWeight="bold">{value}</Typography>
+                                    : <Typography variant="h5" sx={{
+                                    fontWeight: "bold"
+                                }}>{value}</Typography>
                                 }
                             </Box>
                         </Stack>
@@ -177,17 +211,15 @@ export const WaitingRoomPage = () => {
                     onChange={(_, v) => { if (v !== null) setFilter(v); }}
                 >
                     <ToggleButton value="scheduled" sx={{ px: 2, fontSize: '0.75rem' }}>
-                        <Badge badgeContent={waiting} color="warning" sx={{ mr: 1 }} />
-                        Waiting
-                    </ToggleButton>
-                    <ToggleButton value="completed" sx={{ px: 2, fontSize: '0.75rem' }}>Seen</ToggleButton>
-                    <ToggleButton value="no-show"   sx={{ px: 2, fontSize: '0.75rem' }}>No Shows</ToggleButton>
-                    <ToggleButton value=""          sx={{ px: 2, fontSize: '0.75rem' }}>All</ToggleButton>
+                        <Badge badgeContent={waiting} color="warning" sx={{ marginInlineEnd: 1 }} />{t("Waiting","قيد الانتظار")} </ToggleButton>
+                    <ToggleButton value="completed" sx={{ px: 2, fontSize: '0.75rem' }}>{t("Seen","تمت المعاينة")}</ToggleButton>
+                    <ToggleButton value="no-show"   sx={{ px: 2, fontSize: '0.75rem' }}>{t("No Shows","حالات عدم الحضور")}</ToggleButton>
+                    <ToggleButton value=""          sx={{ px: 2, fontSize: '0.75rem' }}>{t("All","الكل")}</ToggleButton>
                 </ToggleButtonGroup>
             </Paper>
 
             {/* Queue Table */}
-            <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
+            <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2, overflowX: 'auto' }}>
                 {isLoading ? (
                     <Box sx={{ p: 2 }}>
                         {[...Array(5)].map((_, i) => <Skeleton key={i} height={52} sx={{ mb: 0.5 }} />)}
@@ -195,19 +227,19 @@ export const WaitingRoomPage = () => {
                 ) : filtered.length === 0 ? (
                     <Box sx={{ textAlign: 'center', py: 8, color: 'text.secondary' }}>
                         <Typography variant="body2">
-                            {filter ? `No ${STATUS_LABEL[filter] ?? filter} patients right now.` : 'No appointments today.'}
+                            {filter ? t("No patients match this filter.", "لا يوجد مرضى مطابقون لعامل التصفية.") : t("No appointments today.","لا توجد مواعيد اليوم.")}
                         </Typography>
                     </Box>
                 ) : (
                     <Table size="small">
                         <TableHead>
                             <TableRow>
-                                <TableCell sx={{ fontWeight: 600, color: 'text.secondary' }}>Patient</TableCell>
-                                <TableCell sx={{ fontWeight: 600, color: 'text.secondary' }}>Time</TableCell>
-                                <TableCell sx={{ fontWeight: 600, color: 'text.secondary' }}>Doctor</TableCell>
-                                <TableCell sx={{ fontWeight: 600, color: 'text.secondary' }}>Type</TableCell>
-                                <TableCell sx={{ fontWeight: 600, color: 'text.secondary' }}>Status</TableCell>
-                                <TableCell sx={{ fontWeight: 600, color: 'text.secondary' }}>Actions</TableCell>
+                                <TableCell sx={{ fontWeight: 600, color: 'text.secondary' }}>{t("Patient","المريض")}</TableCell>
+                                <TableCell sx={{ fontWeight: 600, color: 'text.secondary' }}>{t("Time","الوقت")}</TableCell>
+                                <TableCell sx={{ fontWeight: 600, color: 'text.secondary' }}>{t("Doctor","الطبيب")}</TableCell>
+                                <TableCell sx={{ fontWeight: 600, color: 'text.secondary' }}>{t("Type","النوع")}</TableCell>
+                                <TableCell sx={{ fontWeight: 600, color: 'text.secondary' }}>{t("Status","الحالة")}</TableCell>
+                                <TableCell sx={{ fontWeight: 600, color: 'text.secondary' }}>{t("Actions","الإجراءات")}</TableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>

@@ -1,3 +1,4 @@
+import { useLocale } from '@/shared/i18n';
 import React, { memo } from 'react';
 import PropTypes from 'prop-types';
 import {
@@ -20,17 +21,18 @@ import VisibilityIcon from '@mui/icons-material/Visibility';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { Link as RouterLink } from 'react-router-dom';
-import { formatDate } from '../../../shared/utils/dateUtils';
+import { patientDate, patientValue } from '../data/patientLocale';
 
 const COLUMNS = [
-    { id: 'name', label: 'Patient Name' },
-    { id: 'gender', label: 'Gender' },
-    { id: 'phone', label: 'Phone' },
-    { id: 'lastVisit', label: 'Last Visit' },
-    { id: 'actions', label: 'Actions', align: 'right' },
+    { id: 'name', label: 'Patient Name', ar: 'اسم المريض' },
+    { id: 'gender', label: 'Gender', ar: 'الجنس' },
+    { id: 'phone', label: 'Phone', ar: 'الهاتف' },
+    { id: 'lastVisit', label: 'Last Visit', ar: 'آخر زيارة' },
+    { id: 'actions', label: 'Actions', ar: 'الإجراءات' },
 ];
 
-export const PatientsTable = memo(({ patients, loading, total, page, limit, onPageChange, onDelete }) => {
+export const PatientsTable = memo(({ patients, loading, total, page, limit, onPageChange, onDelete, canEdit = false }) => {
+    const { t, locale } = useLocale();
     if (loading) {
         return (
             <Box>
@@ -44,22 +46,22 @@ export const PatientsTable = memo(({ patients, loading, total, page, limit, onPa
     if (!loading && (!patients || patients.length === 0)) {
         return (
             <Paper sx={{ p: 4, textAlign: 'center', color: 'text.secondary' }}>
-                <Typography variant="h6">No patients found</Typography>
-                <Typography variant="body2">Try adjusting your search filters or add a new patient.</Typography>
+                <Typography variant="h6">{t("No patients found", "لم يتم العثور على مرضى")}</Typography>
+                <Typography variant="body2">{t("Try adjusting your search filters or add a new patient.", "جرّب تغيير عوامل التصفية أو أضف مريضًا جديدًا.")}</Typography>
             </Paper>
         );
     }
 
     return (
         <Paper sx={{ width: '100%', overflow: 'hidden', borderRadius: 2, border: '1px solid', borderColor: 'divider' }} elevation={0}>
-            <TableContainer>
-                <Table stickyHeader aria-label="patients table">
+            <TableContainer tabIndex={0} aria-label={t("Scrollable patient records", "سجلات المرضى القابلة للتمرير")}>
+                <Table sx={{ minWidth: 620 }} stickyHeader aria-label={t("patients table", "جدول المرضى")}>
                     <TableHead>
                         <TableRow>
                             {COLUMNS.map((column) => (
                                 <TableCell
                                     key={column.id}
-                                    align={column.align || 'left'}
+                                    align={column.id === 'actions' ? 'center' : 'inherit'}
                                     sx={{
                                         fontWeight: 'bold',
                                         bgcolor: 'background.paper',
@@ -67,73 +69,73 @@ export const PatientsTable = memo(({ patients, loading, total, page, limit, onPa
                                         borderColor: 'divider'
                                     }}
                                 >
-                                    {column.label}
+                                    {t(column.label, column.ar)}
                                 </TableCell>
                             ))}
                         </TableRow>
                     </TableHead>
                     <TableBody>
                         {patients.map((patient) => (
-                            <TableRow hover role="checkbox" tabIndex={-1} key={patient.id}>
+                            <TableRow hover key={patient.id}>
                                 <TableCell>
                                     <Box>
                                         <Typography variant="subtitle2" fontWeight="600">
                                             {patient.firstName} {patient.lastName}
                                         </Typography>
                                         <Typography variant="caption" color="text.secondary">
-                                            {patient.age ? `${patient.age} years | ` : ''} DOB: {patient.dob}
+                                            {patient.age ? `${patient.age} ${t("years", "سنة")} | ` : ''} {t("DOB:", "تاريخ الميلاد:")} {patientDate(patient.dob, locale)}
                                         </Typography>
                                     </Box>
                                 </TableCell>
                                 <TableCell>
                                     <Chip
-                                        label={patient.gender}
+                                        label={patientValue(patient.gender, t)}
                                         size="small"
                                         color={patient.gender === 'male' ? 'info' : 'secondary'}
-                                        variant="tonal"
+                                        variant="outlined"
                                         sx={{ textTransform: 'capitalize', fontWeight: 'medium' }}
                                     />
                                 </TableCell>
                                 <TableCell>
-                                    <Typography variant="body2">{patient.phone}</Typography>
+                                    <Typography variant="body2"><bdi>{patient.phone}</bdi></Typography>
                                 </TableCell>
                                 <TableCell>
                                     {patient.lastVisit
-                                        ? <Typography variant="body2">{formatDate(patient.lastVisit)}</Typography>
-                                        : <Typography variant="caption" color="text.secondary">Never visited</Typography>}
+                                        ? <Typography variant="body2">{patientDate(patient.lastVisit, locale)}</Typography>
+                                        : <Typography variant="caption" color="text.secondary">{t("Never visited", "لا توجد زيارات")}</Typography>}
                                 </TableCell>
-                                <TableCell align="right">
-                                    <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1 }}>
-                                        <Tooltip title="View Details">
+                                <TableCell align="center">
+                                    <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
+                                        <Tooltip title={t("View Details", "عرض التفاصيل")}>
                                             <IconButton
                                                 size="small"
                                                 color="primary"
                                                 component={RouterLink}
                                                 to={`/dashboard/patients/${patient.id}`}
-                                                aria-label={`View ${patient.firstName} ${patient.lastName}`}
+                                                aria-label={t(`View ${patient.firstName} ${patient.lastName}`, `عرض ${patient.firstName} ${patient.lastName}`)}
                                                 sx={{ bgcolor: 'primary.lighter' }}
                                             >
                                                 <VisibilityIcon fontSize="small" />
                                             </IconButton>
                                         </Tooltip>
-                                        <Tooltip title="Edit">
+                                        {canEdit && <Tooltip title={t("Edit", "تعديل")}>
                                             <IconButton
                                                 size="small"
                                                 color="info"
                                                 component={RouterLink}
                                                 to={`/dashboard/patients/${patient.id}/edit`}
-                                                aria-label={`Edit ${patient.firstName} ${patient.lastName}`}
+                                                aria-label={t(`Edit ${patient.firstName} ${patient.lastName}`, `تعديل ${patient.firstName} ${patient.lastName}`)}
                                                 sx={{ bgcolor: 'info.lighter' }}
                                             >
                                                 <EditIcon fontSize="small" />
                                             </IconButton>
-                                        </Tooltip>
+                                        </Tooltip>}
                                         {onDelete && (
-                                            <Tooltip title="Delete Patient">
+                                            <Tooltip title={t("Delete Patient", "حذف المريض")}>
                                                 <IconButton
                                                     size="small"
                                                     color="error"
-                                                    aria-label={`Delete ${patient.firstName} ${patient.lastName}`}
+                                                    aria-label={t(`Delete ${patient.firstName} ${patient.lastName}`, `حذف ${patient.firstName} ${patient.lastName}`)}
                                                     onClick={() => onDelete(patient)}
                                                     sx={{ bgcolor: 'error.lighter' }}
                                                 >
@@ -153,6 +155,13 @@ export const PatientsTable = memo(({ patients, loading, total, page, limit, onPa
                     count={Math.ceil(total / limit)}
                     page={page}
                     onChange={onPageChange}
+                    aria-label={t("Patients pagination", "صفحات قائمة المرضى")}
+                    getItemAriaLabel={(type, number, selected) => {
+                        if (type === 'page') return selected
+                            ? t(`Current page ${number}`, `الصفحة الحالية ${number}`)
+                            : t(`Go to page ${number}`, `الانتقال إلى الصفحة ${number}`);
+                        return type === 'next' ? t('Next page', 'الصفحة التالية') : t('Previous page', 'الصفحة السابقة');
+                    }}
                     color="primary"
                     shape="rounded"
                     size="small"
@@ -172,4 +181,5 @@ PatientsTable.propTypes = {
     limit: PropTypes.number,
     onPageChange: PropTypes.func,
     onDelete: PropTypes.func,
+    canEdit: PropTypes.bool,
 };

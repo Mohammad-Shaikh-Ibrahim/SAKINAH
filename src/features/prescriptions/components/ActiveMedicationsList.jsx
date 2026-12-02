@@ -1,3 +1,5 @@
+import { prescriptionValue } from './prescriptionLocale';
+import { useLocale } from '@/shared/i18n';
 import React, { useState } from 'react';
 import {
     Box,
@@ -25,6 +27,7 @@ import { ConfirmModal } from '../../../shared/ui/ConfirmModal';
 import { selectCurrentUser } from '../../auth/store/authSlice';
 
 export const ActiveMedicationsList = ({ patientId, patientName }) => {
+    const { t } = useLocale();
     const currentUser = useSelector(selectCurrentUser);
     const { data: activeMeds = [], isLoading } = useActiveMedications(patientId);
 
@@ -106,38 +109,44 @@ export const ActiveMedicationsList = ({ patientId, patientName }) => {
 
     return (
         <Box>
-            <Typography variant="h6" gutterBottom>Active Medications</Typography>
+            <Typography variant="h6" gutterBottom>{t("Active Medications","الأدوية النشطة")}</Typography>
             <TableContainer component={Paper} variant="outlined">
                 <Table size="small">
                     <TableHead sx={{ bgcolor: 'action.hover' }}>
                         <TableRow>
-                            <TableCell>Medication</TableCell>
-                            <TableCell>Dosage</TableCell>
-                            <TableCell>Frequency</TableCell>
-                            <TableCell>Refills</TableCell>
-                            <TableCell align="right">Actions</TableCell>
+                            <TableCell>{t("Medication","الدواء")}</TableCell>
+                            <TableCell>{t("Dosage","الجرعة")}</TableCell>
+                            <TableCell>{t("Frequency","التكرار")}</TableCell>
+                            <TableCell>{t("Refills","مرات إعادة الصرف")}</TableCell>
+                            <TableCell sx={{ textAlign: 'end' }}>{t("Actions","الإجراءات")}</TableCell>
                         </TableRow>
                     </TableHead>
                     <TableBody>
                         {activeMeds.length === 0 ? (
                             <TableRow>
                                 <TableCell colSpan={5} align="center" sx={{ py: 2 }}>
-                                    <Typography variant="caption" color="text.secondary">No active medications.</Typography>
+                                    <Typography variant="caption" sx={{
+                                        color: "text.secondary"
+                                    }}>{t("No active medications.","لا توجد أدوية نشطة.")}</Typography>
                                 </TableCell>
                             </TableRow>
                         ) : (
                             activeMeds.map((med) => (
                                 <TableRow key={med.id}>
                                     <TableCell>
-                                        <Typography variant="body2" fontWeight="bold">
+                                        <Typography variant="body2" sx={{
+                                            fontWeight: "bold"
+                                        }}>
                                             {med.medicationName}
                                         </Typography>
-                                        <Typography variant="caption" color="text.secondary">
+                                        <Typography variant="caption" sx={{
+                                            color: "text.secondary"
+                                        }}>
                                             {med.genericName}
                                         </Typography>
                                     </TableCell>
                                     <TableCell>{med.dosage}</TableCell>
-                                    <TableCell>{med.frequency}</TableCell>
+                                    <TableCell>{prescriptionValue(t, med.frequency)}</TableCell>
                                     <TableCell>
                                         <Chip
                                             label={`${med.refills - med.refillsUsed} left`}
@@ -146,7 +155,7 @@ export const ActiveMedicationsList = ({ patientId, patientName }) => {
                                             variant="outlined"
                                         />
                                     </TableCell>
-                                    <TableCell align="right">
+                                    <TableCell sx={{ textAlign: 'end' }}>
                                         <IconButton size="small" onClick={(e) => handleMenuOpen(e, med)}>
                                             <MoreVertIcon />
                                         </IconButton>
@@ -164,19 +173,16 @@ export const ActiveMedicationsList = ({ patientId, patientName }) => {
                 onClose={handleMenuClose}
             >
                 <MenuItem onClick={handleRefill} disabled={selectedMed && selectedMed.refillsUsed >= selectedMed.refills}>
-                    <RefreshIcon fontSize="small" sx={{ mr: 1 }} /> Refill Now
-                </MenuItem>
+                    <RefreshIcon fontSize="small" sx={{ marginInlineEnd: 1 }} /> {t("Refill Now","إعادة الصرف الآن")} </MenuItem>
                 <MenuItem onClick={handleRequestRefill} disabled={!!(selectedMed && selectedMed.refillsUsed >= selectedMed.refills)}>
-                    <HourglassEmptyIcon fontSize="small" sx={{ mr: 1 }} /> Request Refill
-                </MenuItem>
+                    <HourglassEmptyIcon fontSize="small" sx={{ marginInlineEnd: 1 }} /> {t("Request Refill","طلب إعادة الصرف")} </MenuItem>
                 <MenuItem onClick={handleDiscontinueClick} sx={{ color: 'error.main' }}>
-                    <StopCircleIcon fontSize="small" sx={{ mr: 1 }} /> Discontinue
-                </MenuItem>
+                    <StopCircleIcon fontSize="small" sx={{ marginInlineEnd: 1 }} /> {t("Discontinue","إيقاف الدواء")} </MenuItem>
             </Menu>
 
             <ConfirmModal
                 open={confirmOpen}
-                title="Discontinue Medication?"
+                title={t("Discontinue Medication?","إيقاف الدواء؟")}
                 message={`Are you sure you want to discontinue ${selectedMed?.medicationName}?`}
                 confirmText="Discontinue"
                 severity="error"

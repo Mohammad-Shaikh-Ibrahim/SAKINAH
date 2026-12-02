@@ -3,7 +3,7 @@
     {
       "id": "rx-001",
       "patientId": "p-101",
-      "doctorId": "user-001",
+      "doctorId": "user-002",
       "prescriptionDate": "2026-01-20",
       "medications": [
         {

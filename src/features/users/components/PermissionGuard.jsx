@@ -40,7 +40,7 @@ const PermissionGuard = ({
     const { hasPermission, hasAnyPermission, hasAllPermissions } = usePermissions();
 
     // [ENTERPRISE HARDENING]: Fail-Close (Default to False)
-    let hasAccess = false;
+    let hasAccess;
 
     if (permission) {
         hasAccess = hasPermission(permission);
@@ -77,28 +77,6 @@ PermissionGuard.propTypes = {
 };
 
 export default PermissionGuard;
-
-/**
- * Higher-order component for permission-based component rendering
- *
- * @example
- * const ProtectedPage = withPermission(AdminPage, 'admin.access');
- * export default ProtectedPage;
- */
-export function withPermission(Component, requiredPermission, FallbackComponent = null) {
-    return function PermissionWrappedComponent(props) {
-        const { hasPermission } = usePermissions();
-
-        if (!hasPermission(requiredPermission)) {
-            if (FallbackComponent) {
-                return <FallbackComponent permission={requiredPermission} />;
-            }
-            return null;
-        }
-
-        return <Component {...props} />;
-    };
-}
 
 /**
  * Role-based guard component

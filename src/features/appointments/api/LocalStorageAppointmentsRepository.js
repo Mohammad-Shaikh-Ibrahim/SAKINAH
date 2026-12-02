@@ -1,4 +1,5 @@
 import { v4 as uuidv4 } from 'uuid';
+import { format } from 'date-fns';
 import { BaseRepository } from '../../../shared/api/BaseRepository';
 import seedData from './appointments.seed.json';
 import { secureStore } from '../../../shared/utils/secureStore';
@@ -17,7 +18,9 @@ class LocalStorageAppointmentsRepository extends BaseRepository {
         await this.ensureInitialized();
         if (this._cache.size === 0) {
             logger.info('Seeding Appointments Database (Encrypted)');
-            (seedData.appointments || []).forEach(apt => this._cache.set(apt.id, apt));
+            // The sample appointment appears on the first day a fresh profile opens the demo.
+            const demoDate = format(new Date(), 'yyyy-MM-dd');
+            (seedData.appointments || []).forEach(apt => this._cache.set(apt.id, { ...apt, appointmentDate: demoDate }));
             this._persist();
         }
 
@@ -63,13 +66,13 @@ class LocalStorageAppointmentsRepository extends BaseRepository {
         );
 
         if (!isSlotAvailable) {
-            logger.warn(`Appointment conflict detected at ${appointmentData.startTime} on ${appointmentData.appointmentDate}`);
+            logger.warn('Appointment time overlaps with another entry');
         }
 
         return this.create(appointmentData, { doctorId: userId, status: 'scheduled' });
     }
 
-    async updateAppointment(id, updates, userId) {
+    async updateAppointment(id, updates) {
         await this.getById(id); // ensure record exists
         return this.update(id, updates);
     }

@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import { useLocale } from '@/shared/i18n';
+import { useState, useMemo } from 'react';
 import {
     Box,
     Typography,
@@ -6,7 +7,7 @@ import {
     Container,
     ToggleButton,
     ToggleButtonGroup,
-    Paper,
+    LinearProgress,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import CalendarViewMonthIcon from '@mui/icons-material/CalendarViewMonth';
@@ -18,14 +19,19 @@ import { AppointmentsList } from '../components/AppointmentsList';
 import { AppointmentFormModal } from '../components/AppointmentFormModal';
 import { AppointmentDetailsModal } from '../components/AppointmentDetailsModal';
 import PermissionGuard from '../../users/components/PermissionGuard';
+import { usePermissions } from '../../users/hooks/usePermissions';
+import { ar, enUS } from 'date-fns/locale';
 import {
     startOfMonth, endOfMonth,
     startOfWeek, endOfWeek,
     startOfDay, endOfDay,
-    format, addMonths, subMonths
+    format
 } from 'date-fns';
 
 export const AppointmentsPage = () => {
+    const { t, isRTL } = useLocale();
+    const { hasPermission } = usePermissions();
+    const canBook = hasPermission('appointments.create');
     // Page Display Mode: 'calendar' or 'list'
     const [displayMode, setDisplayMode] = useState('calendar');
 
@@ -36,53 +42,20 @@ export const AppointmentsPage = () => {
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [isDetailsOpen, setIsDetailsOpen] = useState(false);
     const [selectedAppointment, setSelectedAppointment] = useState(null);
+    const [selectedSlot, setSelectedSlot] = useState(null);
 
-    // Data Fetching Range
-    const [range, setRange] = useState({
-        start: format(startOfMonth(new Date()), 'yyyy-MM-dd'),
-        end: format(endOfMonth(new Date()), 'yyyy-MM-dd')
-    });
-
-    // Helper to calculate range based on View and Date
-    const updateRange = (currentDate, currentView) => {
-        let start, end;
-
-        if (currentView === 'month' || currentView === 'agenda') {
-            start = startOfMonth(currentDate);
-            end = endOfMonth(currentDate);
-        } else if (currentView === 'week') {
-            start = startOfWeek(currentDate);
-            end = endOfWeek(currentDate);
-        } else if (currentView === 'day') {
-            start = startOfDay(currentDate);
-            end = endOfDay(currentDate);
-        }
-
-        setRange({
-            start: format(start, 'yyyy-MM-dd'),
-            end: format(end, 'yyyy-MM-dd')
-        });
-    };
-
-    // Update range when date or calendarView changes
-    useEffect(() => {
-        updateRange(date, calendarView);
-    }, [date, calendarView]);
-
-    // Calendar Handlers
-    const handleNavigate = (newDate) => {
-        setDate(newDate);
-        // updateRange will be called by useEffect
-    };
-
-    const handleCalendarViewChange = (newView) => {
-        setCalendarView(newView);
-        // updateRange will be called by useEffect
-    };
+    const range = useMemo(() => {
+        const interval = calendarView === 'week' ? [startOfWeek, endOfWeek] :
+            calendarView === 'day' ? [startOfDay, endOfDay] : [startOfMonth, endOfMonth];
+        return {
+            start: format(interval[0](date, { locale: isRTL ? ar : enUS }), 'yyyy-MM-dd'),
+            end: format(interval[1](date, { locale: isRTL ? ar : enUS }), 'yyyy-MM-dd'),
+        };
+    }, [date, calendarView, isRTL]);
 
     const { data: appointments = [], isLoading } = useAppointments(range.start, range.end);
 
-    const handleDisplayModeChange = (event, nextMode) => {
+    const handleDisplayModeChange = (_event, nextMode) => {
         if (nextMode !== null) {
             setDisplayMode(nextMode);
         }
@@ -94,11 +67,13 @@ export const AppointmentsPage = () => {
     };
 
     const handleSelectSlot = (slotInfo) => {
-        // const dateStr = format(slotInfo.start, 'yyyy-MM-dd');
-        // const timeStr = format(slotInfo.start, 'HH:mm');
         setSelectedAppointment(null);
+        setSelectedSlot({
+            date: format(slotInfo.start, 'yyyy-MM-dd'),
+            time: slotInfo.action === 'select' && calendarView !== 'month'
+                ? format(slotInfo.start, 'HH:mm') : undefined,
+        });
         setIsFormOpen(true);
-        // Future: Pass initialDate/Time to form
     };
 
     const handleEdit = () => {
@@ -109,19 +84,22 @@ export const AppointmentsPage = () => {
     return (
         <Container maxWidth="xl">
             <Helmet>
-                <title>Appointments | SAKINAH</title>
+                <title>{t("Appointments | SAKINAH","المواعيد ｜ سكينة")}</title>
             </Helmet>
 
             <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
                 <Box>
-                    <Typography variant="h4" fontWeight="bold">Appointments</Typography>
-                    <Typography variant="body2" color="text.secondary">
-                        Manage your schedule and patient bookings
-                    </Typography>
+                    <Typography variant="h4" sx={{
+                        fontWeight: "bold"
+                    }}>{t("Appointments","المواعيد")}</Typography>
+                    <Typography variant="body2" sx={{
+                        color: "text.secondary"
+                    }}>{t("Manage your schedule and patient bookings","نظّم جدولك وحجوزات المرضى")} </Typography>
                 </Box>
 
-                <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, alignItems: 'center' }}>
                     <ToggleButtonGroup
+                        aria-label={t("Appointment view", "طريقة عرض المواعيد")}
                         value={displayMode}
                         exclusive
                         onChange={handleDisplayModeChange}
@@ -129,18 +107,16 @@ export const AppointmentsPage = () => {
                         sx={{ bgcolor: 'background.paper' }}
                     >
                         <ToggleButton value="calendar">
-                            <CalendarViewMonthIcon sx={{ mr: 1 }} /> Calendar
-                        </ToggleButton>
+                            <CalendarViewMonthIcon sx={{ marginInlineEnd: 1 }} /> {t("Calendar","التقويم")} </ToggleButton>
                         <ToggleButton value="list">
-                            <ListIcon sx={{ mr: 1 }} /> List
-                        </ToggleButton>
+                            <ListIcon sx={{ marginInlineEnd: 1 }} /> {t("List","القائمة")} </ToggleButton>
                     </ToggleButtonGroup>
 
                     <PermissionGuard permission="appointments.create">
                         <Button
                             variant="contained"
                             startIcon={<AddIcon />}
-                            onClick={() => { setSelectedAppointment(null); setIsFormOpen(true); }}
+                            onClick={() => { setSelectedAppointment(null); setSelectedSlot(null); setIsFormOpen(true); }}
                             sx={{
                                 height: 40,
                                 px: 3,
@@ -148,24 +124,23 @@ export const AppointmentsPage = () => {
                                 bgcolor: '#2D9596',
                                 '&:hover': { bgcolor: '#267D7E' }
                             }}
-                        >
-                            Book Appointment
-                        </Button>
+                        >{t("Book Appointment","حجز موعد")} </Button>
                     </PermissionGuard>
                 </Box>
             </Box>
 
-            <Box sx={{ position: 'relative' }}>
+            <Box sx={{ position: 'relative', minWidth: 0 }}>
+                {isLoading && <LinearProgress aria-label={t("Loading appointments", "جارٍ تحميل المواعيد")} />}
                 {displayMode === 'calendar' ? (
                     <AppointmentCalendar
                         appointments={appointments}
                         onSelectEvent={handleSelectEvent}
-                        onSelectSlot={handleSelectSlot}
+                        onSelectSlot={canBook ? handleSelectSlot : undefined}
                         // Controlled State
                         date={date}
                         view={calendarView}
-                        onNavigate={handleNavigate}
-                        onView={handleCalendarViewChange}
+                        onNavigate={setDate}
+                        onView={setCalendarView}
                     />
                 ) : (
                     <AppointmentsList
@@ -179,6 +154,8 @@ export const AppointmentsPage = () => {
                 open={isFormOpen}
                 onClose={() => setIsFormOpen(false)}
                 appointment={selectedAppointment}
+                initialDate={selectedSlot?.date}
+                initialTime={selectedSlot?.time}
             />
 
             <AppointmentDetailsModal

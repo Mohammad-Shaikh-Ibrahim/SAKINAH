@@ -1,10 +1,10 @@
-import React from 'react';
+import { useLocale } from '@/shared/i18n';
 import PropTypes from 'prop-types';
 import { useSelector } from 'react-redux';
 import { Navigate, useLocation } from 'react-router-dom';
-import { logoutAction as logout, selectCurrentUser, selectAuth } from '../../features/auth';
+import { selectAuth } from '../../features/auth/store/authSlice';
 import { Box, CircularProgress } from '@mui/material';
-import { usePermissions } from '../../features/users';
+import { usePermissions } from '../../features/users/hooks/usePermissions';
 
 /**
  * ProtectedRoute - Guards routes based on authentication and optional permissions
@@ -33,6 +33,7 @@ export const ProtectedRoute = ({
     permissions = [],
     requireAll = false,
 }) => {
+    const { t } = useLocale();
     const { isAuthenticated, isInitialized } = useSelector(selectAuth);
     const location = useLocation();
     const { hasPermission, hasAnyPermission, hasAllPermissions } = usePermissions();
@@ -48,7 +49,7 @@ export const ProtectedRoute = ({
                     height: '100vh',
                 }}
             >
-                <CircularProgress />
+                <CircularProgress aria-label={t('Loading session', 'جارٍ تحميل الجلسة')} />
             </Box>
         );
     }

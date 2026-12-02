@@ -1,21 +1,25 @@
 import React, { useEffect, useMemo } from 'react';
 import PropTypes from 'prop-types';
-import { Provider as ReduxProvider, useDispatch, useSelector } from 'react-redux';
+import { Provider as ReduxProvider, useDispatch } from 'react-redux';
 import { QueryClientProvider } from '@tanstack/react-query';
+import { CacheProvider } from '@emotion/react';
+import createCache from '@emotion/cache';
+import { prefixer } from 'stylis';
+import rtlPlugin from '@mui/stylis-plugin-rtl';
+
+import { useLocale } from '../../shared/i18n';
 import { ThemeProvider } from '@mui/material/styles';
 import { CssBaseline } from '@mui/material';
 import { HelmetProvider } from 'react-helmet-async';
-import { ThemeProvider as StyledThemeProvider } from 'styled-components';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
+import { ThemeProvider as StyledThemeProvider, StyleSheetManager } from 'styled-components';
 
 import { store } from '../store';
 import { queryClient } from '../../shared/lib/queryClient';
 import { createAppTheme } from '../../shared/theme/theme';
 import { GlobalStyles } from '../../shared/theme/GlobalStyles';
-import { initializeAuth } from '../../features/auth';
+import { initializeAuth } from '../../features/auth/store/authSlice';
 import { GlobalSnackbar } from '../../shared/ui/GlobalSnackbar';
-import { selectThemeMode } from '../../shared/ui/uiSlice';
+
 
 const AuthInitializer = ({ children }) => {
     const dispatch = useDispatch();
@@ -23,20 +27,27 @@ const AuthInitializer = ({ children }) => {
     return children;
 };
 
+const rtlCache = createCache({ key: 'sk-rtl', stylisPlugins: [prefixer, rtlPlugin] });
+const ltrCache = createCache({ key: 'sk-ltr' });
+const mirrorStyles = [rtlPlugin];
+const normalStyles = [];
+
 const ThemedApp = ({ children }) => {
-    const themeMode = useSelector(selectThemeMode);
-    const dynamicTheme = useMemo(() => createAppTheme(themeMode), [themeMode]);
+    const { direction, isRTL } = useLocale();
+    const dynamicTheme = useMemo(() => createAppTheme('light', direction), [direction]);
     return (
+        <CacheProvider value={isRTL ? rtlCache : ltrCache}>
         <ThemeProvider theme={dynamicTheme}>
+            <StyleSheetManager stylisPlugins={isRTL ? mirrorStyles : normalStyles}>
             <StyledThemeProvider theme={dynamicTheme}>
-                <LocalizationProvider dateAdapter={AdapterDateFns}>
                     <CssBaseline />
                     <GlobalStyles />
                     {children}
                     <GlobalSnackbar />
-                </LocalizationProvider>
             </StyledThemeProvider>
+            </StyleSheetManager>
         </ThemeProvider>
+        </CacheProvider>
     );
 };
 

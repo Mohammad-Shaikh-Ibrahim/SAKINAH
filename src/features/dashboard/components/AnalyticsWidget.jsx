@@ -1,3 +1,4 @@
+import { useLocale } from '@/shared/i18n';
 import React from 'react';
 import { Box, Typography, Stack, CircularProgress, Alert, Divider, Skeleton, Grid } from '@mui/material';
 import { StatsOverview } from './StatsOverview';
@@ -7,6 +8,7 @@ import { selectCurrentUser } from '../../auth/store/authSlice';
 import { useGeneralStats, usePatientDemographics } from '../hooks/useAnalytics';
 
 export const AnalyticsWidget = () => {
+    const { t } = useLocale();
     const user = useSelector(selectCurrentUser);
 
     const {
@@ -27,10 +29,10 @@ export const AnalyticsWidget = () => {
     if (isLoading) {
         return (
             <Box sx={{ p: 2 }}>
-                <Typography variant="h6" fontWeight="bold" sx={{ mb: 2 }}>Clinic Overview</Typography>
+                <Typography variant="h6"  sx={{ fontWeight: "bold", mb: 2 }}>{t("Clinic Overview", "نظرة عامة على العيادة")}</Typography>
                 <Grid container spacing={2} sx={{ mb: 4 }}>
                     {[...Array(4)].map((_, i) => (
-                        <Grid item xs={12} sm={6} md={3} key={i}>
+                        <Grid size={{ xs: 12, sm: 6, md: 3 }} key={i}>
                             <Skeleton variant="rectangular" height={100} sx={{ borderRadius: 2 }} />
                         </Grid>
                     ))}
@@ -43,7 +45,7 @@ export const AnalyticsWidget = () => {
     if (isError) {
         return (
             <Alert severity="error" variant="outlined" sx={{ my: 2 }}>
-                Failed to load dashboard statistics. Please check your connection.
+                {t("Failed to load dashboard statistics. Please check your connection.", "تعذّر تحميل إحصاءات لوحة التحكم.")}
             </Alert>
         );
     }
@@ -51,8 +53,8 @@ export const AnalyticsWidget = () => {
     return (
         <Stack spacing={4}>
             <Box>
-                <Typography variant="h6" fontWeight="bold" sx={{ mb: 2 }}>
-                    Clinic Overview
+                <Typography variant="h6"  sx={{ fontWeight: "bold", mb: 2 }}>
+                    {t("Clinic Overview", "نظرة عامة على العيادة")}
                 </Typography>
                 <StatsOverview stats={stats} />
             </Box>
@@ -60,8 +62,8 @@ export const AnalyticsWidget = () => {
             <Divider />
 
             <Box>
-                <Typography variant="h6" fontWeight="bold" sx={{ mb: 2 }}>
-                    Patient Insights
+                <Typography variant="h6"  sx={{ fontWeight: "bold", mb: 2 }}>
+                    {t("Patient Insights", "إحصاءات المرضى")}
                 </Typography>
                 <DemographicsCharts data={demographics} />
             </Box>

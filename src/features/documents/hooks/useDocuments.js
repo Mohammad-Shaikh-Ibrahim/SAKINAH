@@ -78,7 +78,7 @@ export const useDeleteDocument = () => {
     const { user } = useSelector((state) => state.auth);
     return useMutation({
         mutationFn: ({ id }) => documentsRepository.deleteDocument(id, user?.id),
-        onSuccess: (_, variables) => {
+        onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['documents'] });
         },
     });

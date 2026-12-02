@@ -12,7 +12,7 @@ export const FormGrid = styled(Box)`
   }
 `;
 
-export const FormFieldWrapper = styled(Box)`
+export const FormFieldWrapper = styled(Box).withConfig({ shouldForwardProp: prop => prop !== 'fullWidth' })`
   grid-column: span 1;
   
   /* Handle full-width fields */

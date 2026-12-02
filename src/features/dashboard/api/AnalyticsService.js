@@ -1,7 +1,7 @@
 import { patientsRepository } from '../../patients/api/LocalStoragePatientsRepository';
 import { appointmentsRepository } from '../../appointments/api/LocalStorageAppointmentsRepository';
 import { usersRepository } from '../../users/api/LocalStorageUsersRepository';
-import { subDays, format, isAfter } from 'date-fns';
+import { subDays, format } from 'date-fns';
 
 // Maximum records fetched for analytics aggregations — tune as data grows
 const ANALYTICS_FETCH_LIMIT = 1000;

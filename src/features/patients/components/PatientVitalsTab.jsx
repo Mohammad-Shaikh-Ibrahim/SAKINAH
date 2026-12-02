@@ -1,3 +1,4 @@
+import { useLocale } from '@/shared/i18n';
 import React, { useState, useMemo } from 'react';
 import { useDispatch } from 'react-redux';
 import { useForm } from 'react-hook-form';
@@ -23,7 +24,7 @@ import MonitorHeartIcon from '@mui/icons-material/MonitorHeart';
 import ShowChartIcon from '@mui/icons-material/ShowChart';
 import TableRowsIcon from '@mui/icons-material/TableRows';
 import { LineChart } from '@mui/x-charts/LineChart';
-import { format, subDays, isAfter } from 'date-fns';
+import { patientDate } from '../data/patientLocale';
 import { useUpdatePatient } from '../api/usePatients';
 import { showToast } from '../../../shared/ui/uiSlice';
 import { PermissionGuard } from '../../users';
@@ -31,19 +32,19 @@ import { v4 as uuidv4 } from 'uuid';
 
 // ─── Normal ranges ────────────────────────────────────────────────────────────
 const VITAL_CONFIG = {
-    hr:     { label: 'Heart Rate',     unit: 'bpm',  color: '#e53e3e', normalMin: 60,   normalMax: 100,  extract: v => v.hr },
-    temp:   { label: 'Temperature',    unit: '°C',   color: '#f57c00', normalMin: 36.0, normalMax: 37.5, extract: v => v.temp },
-    weight: { label: 'Weight',         unit: 'kg',   color: '#1976d2', normalMin: null, normalMax: null, extract: v => v.weight },
-    spo2:   { label: 'SpO₂',          unit: '%',    color: '#388e3c', normalMin: 95,   normalMax: 100,  extract: v => v.spo2 },
-    bp:     { label: 'BP (Systolic)',  unit: 'mmHg', color: '#7b1fa2', normalMin: 90,   normalMax: 120,  extract: v => v.bp ? parseInt(v.bp.split('/')[0], 10) : null },
+    hr:     { label: 'Heart Rate', ar: 'معدل نبض القلب',     unit: 'bpm',  color: '#e53e3e', normalMin: 60,   normalMax: 100,  extract: v => v.hr },
+    temp:   { label: 'Temperature', ar: 'الحرارة',    unit: '°C',   color: '#f57c00', normalMin: 36.0, normalMax: 37.5, extract: v => v.temp },
+    weight: { label: 'Weight', ar: 'الوزن',         unit: 'kg',   color: '#1976d2', normalMin: null, normalMax: null, extract: v => v.weight },
+    spo2:   { label: 'SpO₂', ar: 'تشبّع الأكسجين',          unit: '%',    color: '#388e3c', normalMin: 95,   normalMax: 100,  extract: v => v.spo2 },
+    bp:     { label: 'BP (Systolic)', ar: 'ضغط الدم الانقباضي',  unit: 'mmHg', color: '#7b1fa2', normalMin: 90,   normalMax: 120,  extract: v => v.bp ? parseInt(v.bp.split('/')[0], 10) : null },
 };
 
 const VITAL_TABS = ['hr', 'temp', 'weight', 'spo2', 'bp'];
 
 const RANGE_OPTIONS = [
-    { label: 'Last 10', value: 10 },
-    { label: 'Last 30', value: 30 },
-    { label: 'All',     value: 0  },
+    { label: 'Last 10', ar: 'آخر 10 قراءات', value: 10 },
+    { label: 'Last 30', ar: 'آخر 30 قراءة', value: 30 },
+    { label: 'All', ar: 'الكل',     value: 0  },
 ];
 
 // ─── Helper: is value outside normal range ───────────────────────────────────
@@ -57,6 +58,7 @@ function isAbnormal(key, value) {
 
 // ─── VitalsTrendChart ─────────────────────────────────────────────────────────
 const VitalsTrendSection = ({ vitals }) => {
+    const { t, locale } = useLocale();
     const [activeTab, setActiveTab] = useState(0);
     const [rangeCount, setRangeCount] = useState(10);
 
@@ -70,7 +72,7 @@ const VitalsTrendSection = ({ vitals }) => {
             .filter(d => d.value != null);
 
         return rangeCount === 0 ? filtered : filtered.slice(-rangeCount);
-    }, [vitals, key, rangeCount]);
+    }, [vitals, cfg, rangeCount]);
 
     const hasData = chartData.length >= 2;
     const latestValue = chartData.length > 0 ? chartData[chartData.length - 1].value : null;
@@ -82,7 +84,7 @@ const VitalsTrendSection = ({ vitals }) => {
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.5, flexWrap: 'wrap', gap: 1 }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                         <ShowChartIcon color="primary" />
-                        <Typography variant="subtitle1" fontWeight="bold">Vitals Trends</Typography>
+                        <Typography variant="subtitle1" fontWeight="bold">{t("Vitals Trends", "اتجاهات العلامات الحيوية")}</Typography>
                     </Box>
                     <ToggleButtonGroup
                         size="small"
@@ -92,7 +94,7 @@ const VitalsTrendSection = ({ vitals }) => {
                     >
                         {RANGE_OPTIONS.map(opt => (
                             <ToggleButton key={opt.value} value={opt.value} sx={{ px: 1.5, fontSize: '0.7rem' }}>
-                                {opt.label}
+                                {t(opt.label, opt.ar)}
                             </ToggleButton>
                         ))}
                     </ToggleButtonGroup>
@@ -115,7 +117,7 @@ const VitalsTrendSection = ({ vitals }) => {
                                 key={k}
                                 label={
                                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                                        <span>{c.label}</span>
+                                        <span>{t(c.label, c.ar)}</span>
                                         {latest != null && (
                                             <Chip
                                                 label={`${latest}${c.unit}`}
@@ -134,14 +136,14 @@ const VitalsTrendSection = ({ vitals }) => {
                 {!hasData ? (
                     <Box sx={{ textAlign: 'center', py: 3, color: 'text.secondary' }}>
                         <Typography variant="body2">
-                            Not enough {cfg.label} readings to show a trend (need at least 2).
+                            {t("Not enough", "لا يوجد عدد كافٍ من")} {t(cfg.label, cfg.ar)} {t("readings to show a trend (need at least 2).", "القراءات لعرض الاتجاه (يلزم قراءتان على الأقل).")}
                         </Typography>
                     </Box>
                 ) : (
                     <>
                         {outOfRange && (
                             <Alert severity="warning" sx={{ mb: 1.5, py: 0.5 }}>
-                                Latest {cfg.label} ({latestValue} {cfg.unit}) is outside the normal range
+                                {t("Latest", "الأحدث")} {t(cfg.label, cfg.ar)} ({latestValue} {cfg.unit}) {t("falls outside the demo range", "خارج نطاق العرض التجريبي")}
                                 {cfg.normalMin != null ? ` (${cfg.normalMin}–${cfg.normalMax} ${cfg.unit})` : ''}.
                             </Alert>
                         )}
@@ -150,11 +152,11 @@ const VitalsTrendSection = ({ vitals }) => {
                             xAxis={[{
                                 data: chartData.map(d => d.ts),
                                 scaleType: 'time',
-                                valueFormatter: ts => format(new Date(ts), 'MMM d'),
+                                valueFormatter: ts => patientDate(ts, locale, { month: 'short', day: 'numeric' }),
                             }]}
                             series={[{
                                 data: chartData.map(d => d.value),
-                                label: `${cfg.label} (${cfg.unit})`,
+                                label: `${t(cfg.label, cfg.ar)} (${cfg.unit})`,
                                 color: cfg.color,
                                 connectNulls: true,
                                 showMark: chartData.length <= 10,
@@ -164,7 +166,7 @@ const VitalsTrendSection = ({ vitals }) => {
                         />
                         {cfg.normalMin != null && (
                             <Typography variant="caption" color="text.secondary" sx={{ display: 'block', textAlign: 'center', mt: 0.5 }}>
-                                Normal range: {cfg.normalMin}–{cfg.normalMax} {cfg.unit}
+                                {t("Demo range only:", "نطاق العرض التجريبي فقط:")} {cfg.normalMin}–{cfg.normalMax} {cfg.unit}
                             </Typography>
                         )}
                     </>
@@ -189,6 +191,7 @@ const VitalField = ({ label, value, unit }) => (
 
 // ─── VitalsForm ───────────────────────────────────────────────────────────────
 const VitalsForm = ({ patientId, existingVitals = [], onSuccess }) => {
+    const { t } = useLocale();
     const dispatch = useDispatch();
     const updateMutation = useUpdatePatient();
     const { register, handleSubmit, reset, formState: { errors } } = useForm({
@@ -198,7 +201,7 @@ const VitalsForm = ({ patientId, existingVitals = [], onSuccess }) => {
     const onSubmit = async (data) => {
         const hasAnyValue = Object.values(data).some(v => v && v !== '');
         if (!hasAnyValue) {
-            dispatch(showToast({ message: 'Please fill in at least one vital', severity: 'warning' }));
+            dispatch(showToast({ message: t("Please fill in at least one vital", "أدخل علامة حيوية واحدة على الأقل"), severity: 'warning' }));
             return;
         }
         const newVital = {
@@ -213,11 +216,11 @@ const VitalsForm = ({ patientId, existingVitals = [], onSuccess }) => {
         };
         try {
             await updateMutation.mutateAsync({ id: patientId, updates: { vitals: [newVital, ...existingVitals] } });
-            dispatch(showToast({ message: 'Vitals recorded successfully', severity: 'success' }));
+            dispatch(showToast({ message: t("Vitals recorded successfully", "تم تسجيل العلامات الحيوية"), severity: 'success' }));
             reset();
             onSuccess?.();
         } catch {
-            dispatch(showToast({ message: 'Failed to record vitals', severity: 'error' }));
+            dispatch(showToast({ message: t("Failed to record vitals", "تعذّر تسجيل العلامات الحيوية"), severity: 'error' }));
         }
     };
 
@@ -225,46 +228,46 @@ const VitalsForm = ({ patientId, existingVitals = [], onSuccess }) => {
         <Card variant="outlined" sx={{ mb: 3, border: '1px solid', borderColor: 'primary.light', bgcolor: 'primary.50' }}>
             <CardContent>
                 <Typography variant="subtitle1" fontWeight="bold" color="primary" gutterBottom>
-                    Record New Vitals
+                    {t("Record New Vitals", "تسجيل علامات حيوية جديدة")}
                 </Typography>
                 <Grid container spacing={2} component="form" onSubmit={handleSubmit(onSubmit)}>
-                    <Grid item xs={6} sm={4} md={2}>
-                        <TextField {...register('bp')} label="Blood Pressure" placeholder="120/80" size="small" fullWidth />
+                    <Grid size={{ xs: 6, sm: 4, md: 2 }}>
+                        <TextField {...register('bp')} label={t("Blood Pressure", "ضغط الدم")} placeholder="120/80" size="small" fullWidth />
                     </Grid>
-                    <Grid item xs={6} sm={4} md={2}>
+                    <Grid size={{ xs: 6, sm: 4, md: 2 }}>
                         <TextField
-                            {...register('hr', { min: { value: 20, message: 'Min 20' }, max: { value: 250, message: 'Max 250' } })}
-                            label="Heart Rate" placeholder="72" size="small" type="number" fullWidth
+                            {...register('hr', { min: { value: 20, message: t("Min 20", "الحد الأدنى 20") }, max: { value: 250, message: t("Max 250", "الحد الأقصى 250") } })}
+                            label={t("Heart Rate", "معدل نبض القلب")} placeholder="72" size="small" type="number" fullWidth
                             error={!!errors.hr} helperText={errors.hr?.message}
                         />
                     </Grid>
-                    <Grid item xs={6} sm={4} md={2}>
+                    <Grid size={{ xs: 6, sm: 4, md: 2 }}>
                         <TextField
-                            {...register('temp', { min: { value: 30, message: 'Min 30' }, max: { value: 45, message: 'Max 45' } })}
-                            label="Temp (°C)" placeholder="37.2" size="small" type="number" inputProps={{ step: 0.1 }} fullWidth
+                            {...register('temp', { min: { value: 30, message: t("Min 30", "الحد الأدنى 30") }, max: { value: 45, message: t("Max 45", "الحد الأقصى 45") } })}
+                            label={t("Temp (°C)", "الحرارة (°C)")} placeholder="37.2" size="small" type="number" slotProps={{ htmlInput: { step: 0.1 } }} fullWidth
                             error={!!errors.temp} helperText={errors.temp?.message}
                         />
                     </Grid>
-                    <Grid item xs={6} sm={4} md={2}>
+                    <Grid size={{ xs: 6, sm: 4, md: 2 }}>
                         <TextField
-                            {...register('weight', { min: { value: 1, message: 'Min 1' } })}
-                            label="Weight (kg)" placeholder="70" size="small" type="number" inputProps={{ step: 0.1 }} fullWidth
+                            {...register('weight', { min: { value: 1, message: t("Min 1", "الحد الأدنى 1") } })}
+                            label={t("Weight (kg)", "الوزن (كغم)")} placeholder="70" size="small" type="number" slotProps={{ htmlInput: { step: 0.1 } }} fullWidth
                             error={!!errors.weight} helperText={errors.weight?.message}
                         />
                     </Grid>
-                    <Grid item xs={6} sm={4} md={2}>
+                    <Grid size={{ xs: 6, sm: 4, md: 2 }}>
                         <TextField
-                            {...register('spo2', { min: { value: 50, message: 'Min 50' }, max: { value: 100, message: 'Max 100' } })}
-                            label="SpO₂ (%)" placeholder="98" size="small" type="number" fullWidth
+                            {...register('spo2', { min: { value: 50, message: t("Min 50", "الحد الأدنى 50") }, max: { value: 100, message: t("Max 100", "الحد الأقصى 100") } })}
+                            label={t("SpO₂ (%)", "تشبّع الأكسجين (%)")} placeholder="98" size="small" type="number" fullWidth
                             error={!!errors.spo2} helperText={errors.spo2?.message}
                         />
                     </Grid>
-                    <Grid item xs={12} sm={8} md={6}>
-                        <TextField {...register('notes')} label="Notes" placeholder="Optional clinical notes..." size="small" fullWidth />
+                    <Grid size={{ xs: 12, sm: 8, md: 6 }}>
+                        <TextField {...register('notes')} label={t("Notes", "الملاحظات")} placeholder={t("Optional clinical notes...", "ملاحظات سريرية اختيارية…")} size="small" fullWidth />
                     </Grid>
-                    <Grid item xs={12}>
+                    <Grid size={{ xs: 12 }}>
                         <Button type="submit" variant="contained" startIcon={<AddIcon />} disabled={updateMutation.isPending} sx={{ bgcolor: 'primary.main' }}>
-                            {updateMutation.isPending ? 'Saving...' : 'Record Vitals'}
+                            {updateMutation.isPending ? t("Saving...", "جارٍ الحفظ…") : t("Record Vitals", "تسجيل العلامات الحيوية")}
                         </Button>
                     </Grid>
                 </Grid>
@@ -275,6 +278,7 @@ const VitalsForm = ({ patientId, existingVitals = [], onSuccess }) => {
 
 // ─── Main Export ──────────────────────────────────────────────────────────────
 export const PatientVitalsTab = ({ patientId, patient }) => {
+    const { t, locale } = useLocale();
     const [showForm, setShowForm] = useState(false);
     const [view, setView] = useState('list'); // 'list' | 'trends'
     const vitals = patient?.vitals || [];
@@ -286,11 +290,11 @@ export const PatientVitalsTab = ({ patientId, patient }) => {
             {vitals.length >= 2 && (
                 <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 2 }}>
                     <ToggleButtonGroup size="small" value={view} exclusive onChange={(_, v) => v && setView(v)}>
-                        <ToggleButton value="list" aria-label="list view">
-                            <TableRowsIcon fontSize="small" sx={{ mr: 0.5 }} /> History
+                        <ToggleButton value="list" aria-label={t("list view", "عرض القائمة")}>
+                            <TableRowsIcon fontSize="small" sx={{ mr: 0.5 }} /> {t("History", "السجل")}
                         </ToggleButton>
-                        <ToggleButton value="trends" aria-label="trends view">
-                            <ShowChartIcon fontSize="small" sx={{ mr: 0.5 }} /> Trends
+                        <ToggleButton value="trends" aria-label={t("trends view", "عرض الاتجاهات")}>
+                            <ShowChartIcon fontSize="small" sx={{ mr: 0.5 }} /> {t("Trends", "الاتجاهات")}
                         </ToggleButton>
                     </ToggleButtonGroup>
                 </Box>
@@ -302,26 +306,26 @@ export const PatientVitalsTab = ({ patientId, patient }) => {
                     <CardContent>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
                             <MonitorHeartIcon color="primary" />
-                            <Typography variant="subtitle1" fontWeight="bold">Latest Vitals</Typography>
+                            <Typography variant="subtitle1" fontWeight="bold">{t("Latest Vitals", "أحدث العلامات الحيوية")}</Typography>
                             <Chip
-                                label={format(new Date(latest.timestamp), 'MMM d, yyyy • h:mm a')}
+                                label={patientDate(latest.timestamp, locale, { dateStyle: 'medium', timeStyle: 'short' })}
                                 size="small"
                                 variant="outlined"
                                 sx={{ ml: 'auto', fontSize: '0.7rem' }}
                             />
                         </Box>
                         <Grid container spacing={3}>
-                            <Grid item xs={6} sm={2.4}><VitalField label="Blood Pressure" value={latest.bp} unit="mmHg" /></Grid>
-                            <Grid item xs={6} sm={2.4}><VitalField label="Heart Rate" value={latest.hr} unit="bpm" /></Grid>
-                            <Grid item xs={6} sm={2.4}><VitalField label="Temperature" value={latest.temp} unit="°C" /></Grid>
-                            <Grid item xs={6} sm={2.4}><VitalField label="Weight" value={latest.weight} unit="kg" /></Grid>
-                            <Grid item xs={6} sm={2.4}><VitalField label="SpO₂" value={latest.spo2} unit="%" /></Grid>
+                            <Grid size={{ xs: 6, sm: 2.4 }}><VitalField label={t("Blood Pressure", "ضغط الدم")} value={latest.bp} unit="mmHg" /></Grid>
+                            <Grid size={{ xs: 6, sm: 2.4 }}><VitalField label={t("Heart Rate", "معدل نبض القلب")} value={latest.hr} unit="bpm" /></Grid>
+                            <Grid size={{ xs: 6, sm: 2.4 }}><VitalField label={t("Temperature", "درجة الحرارة")} value={latest.temp} unit="°C" /></Grid>
+                            <Grid size={{ xs: 6, sm: 2.4 }}><VitalField label={t("Weight", "الوزن")} value={latest.weight} unit="kg" /></Grid>
+                            <Grid size={{ xs: 6, sm: 2.4 }}><VitalField label={t("SpO₂", "تشبّع الأكسجين")} value={latest.spo2} unit="%" /></Grid>
                         </Grid>
                         {latest.notes && <Alert severity="info" sx={{ mt: 2 }}>{latest.notes}</Alert>}
                     </CardContent>
                 </Card>
             ) : (
-                <Alert severity="info" sx={{ mb: 3 }}>No vitals recorded yet for this patient.</Alert>
+                <Alert severity="info" sx={{ mb: 3 }}>{t("No vitals recorded yet for this patient.", "لا توجد علامات حيوية مسجّلة لهذا المريض بعد.")}</Alert>
             )}
 
             {/* Trends chart section */}
@@ -337,7 +341,7 @@ export const PatientVitalsTab = ({ patientId, patient }) => {
                     onClick={() => setShowForm(v => !v)}
                     sx={{ mb: 2 }}
                 >
-                    {showForm ? 'Hide Form' : 'Record New Vitals'}
+                    {showForm ? t("Hide Form", "إخفاء النموذج") : t("Record New Vitals", "تسجيل علامات حيوية جديدة")}
                 </Button>
                 <Collapse in={showForm}>
                     <VitalsForm patientId={patientId} existingVitals={vitals} onSuccess={() => setShowForm(false)} />
@@ -349,20 +353,20 @@ export const PatientVitalsTab = ({ patientId, patient }) => {
                 <>
                     <Divider sx={{ my: 2 }} />
                     <Typography variant="subtitle2" fontWeight="bold" gutterBottom>
-                        History ({vitals.length} records)
+                        {t("History (", "السجل (")}{vitals.length} {t("records)", "سجل)")}
                     </Typography>
                     {vitals.map((v, i) => (
                         <Card key={v.id || i} variant="outlined" sx={{ mb: 1 }}>
                             <CardContent sx={{ py: 1.5, '&:last-child': { pb: 1.5 } }}>
                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
                                     <Typography variant="caption" color="text.secondary" sx={{ minWidth: 140 }}>
-                                        {format(new Date(v.timestamp), 'MMM d, yyyy • h:mm a')}
+                                        {patientDate(v.timestamp, locale, { dateStyle: 'medium', timeStyle: 'short' })}
                                     </Typography>
-                                    {v.bp     && <Chip label={`BP: ${v.bp}`}             size="small" />}
-                                    {v.hr     && <Chip label={`HR: ${v.hr} bpm`}         size="small" color={isAbnormal('hr', v.hr) ? 'error' : 'default'} />}
-                                    {v.temp   && <Chip label={`Temp: ${v.temp}°C`}       size="small" color={isAbnormal('temp', v.temp) ? 'warning' : 'default'} />}
-                                    {v.weight && <Chip label={`Weight: ${v.weight}kg`}   size="small" />}
-                                    {v.spo2   && <Chip label={`SpO₂: ${v.spo2}%`}       size="small" color={isAbnormal('spo2', v.spo2) ? 'error' : 'default'} />}
+                                    {v.bp     && <Chip label={`${t("BP", "الضغط")}: ${v.bp}`}             size="small" />}
+                                    {v.hr     && <Chip label={`${t("HR", "النبض")}: ${v.hr} bpm`}         size="small" color={isAbnormal('hr', v.hr) ? 'error' : 'default'} />}
+                                    {v.temp   && <Chip label={`${t("Temp", "الحرارة")}: ${v.temp}°C`}       size="small" color={isAbnormal('temp', v.temp) ? 'warning' : 'default'} />}
+                                    {v.weight && <Chip label={`${t("Weight", "الوزن")}: ${v.weight}kg`}   size="small" />}
+                                    {v.spo2   && <Chip label={`${t("SpO₂", "تشبّع الأكسجين")}: ${v.spo2}%`}       size="small" color={isAbnormal('spo2', v.spo2) ? 'error' : 'default'} />}
                                     {v.notes  && (
                                         <Typography variant="caption" color="text.secondary" sx={{ ml: 'auto', fontStyle: 'italic' }}>
                                             {v.notes}

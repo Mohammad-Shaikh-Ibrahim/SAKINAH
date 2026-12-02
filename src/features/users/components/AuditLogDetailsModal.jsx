@@ -1,3 +1,4 @@
+import { useLocale } from '@/shared/i18n';
 import React from 'react';
 import PropTypes from 'prop-types';
 import {
@@ -16,7 +17,7 @@ import {
     CheckCircle as SuccessIcon,
     Error as ErrorIcon,
 } from '@mui/icons-material';
-import { format } from 'date-fns';
+import { actionName, auditDetail, formatAuditDate, resourceName, roleName } from '../model/displayLabels';
 
 const actionColors = {
     create: 'success',
@@ -45,6 +46,7 @@ DetailRow.propTypes = {
 };
 
 const AuditLogDetailsModal = ({ open, onClose, log }) => {
+    const { t, locale } = useLocale();
     if (!log) return null;
 
     return (
@@ -57,7 +59,7 @@ const AuditLogDetailsModal = ({ open, onClose, log }) => {
                         justifyContent: 'space-between',
                     }}
                 >
-                    <Typography variant="h6">Audit Log Details</Typography>
+                    <Typography variant="h6">{t("Audit Log Details", "تفاصيل سجل التدقيق")}</Typography>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                         {log.isSuccess ? (
                             <SuccessIcon color="success" />
@@ -65,7 +67,7 @@ const AuditLogDetailsModal = ({ open, onClose, log }) => {
                             <ErrorIcon color="error" />
                         )}
                         <Chip
-                            label={log.action}
+                            label={actionName(log.action, t)}
                             size="small"
                             color={actionColors[log.action] || 'default'}
                             sx={{ textTransform: 'uppercase' }}
@@ -83,21 +85,21 @@ const AuditLogDetailsModal = ({ open, onClose, log }) => {
                             color="primary"
                             gutterBottom
                         >
-                            User Information
+                            {t("User Information", "معلومات المستخدم")}
                         </Typography>
                         <Box sx={{ pl: 2 }}>
-                            <DetailRow label="User Name" value={log.userName} />
+                            <DetailRow label={t("User Name", "اسم المستخدم")} value={log.userName} />
                             <DetailRow
-                                label="User Role"
+                                label={t("User Role", "دور المستخدم")}
                                 value={
                                     <Chip
-                                        label={log.userRole}
+                                        label={roleName(log.userRole, t)}
                                         size="small"
                                         sx={{ textTransform: 'capitalize' }}
                                     />
                                 }
                             />
-                            <DetailRow label="User ID" value={log.userId} />
+                            <DetailRow label={t("User ID", "معرّف المستخدم")} value={log.userId} />
                         </Box>
                     </Grid>
 
@@ -112,26 +114,26 @@ const AuditLogDetailsModal = ({ open, onClose, log }) => {
                             color="primary"
                             gutterBottom
                         >
-                            Action Details
+                            {t("Action Details", "تفاصيل الإجراء")}
                         </Typography>
                         <Box sx={{ pl: 2 }}>
                             <DetailRow
-                                label="Action"
+                                label={t("Action", "الإجراء")}
                                 value={
                                     <Chip
-                                        label={log.action}
+                                        label={actionName(log.action, t)}
                                         size="small"
                                         color={actionColors[log.action] || 'default'}
                                     />
                                 }
                             />
-                            <DetailRow label="Resource Type" value={log.resource} />
+                            <DetailRow label={t("Resource Type", "نوع المورد")} value={resourceName(log.resource, t)} />
                             <DetailRow
-                                label="Resource Name"
+                                label={t("Resource Name", "اسم المورد")}
                                 value={log.resourceName}
                             />
-                            <DetailRow label="Resource ID" value={log.resourceId} />
-                            <DetailRow label="Details" value={log.details} />
+                            <DetailRow label={t("Resource ID", "معرّف المورد")} value={log.resourceId} />
+                            <DetailRow label={t("Details", "التفاصيل")} value={auditDetail(log.details)} />
                         </Box>
                     </Grid>
 
@@ -146,11 +148,11 @@ const AuditLogDetailsModal = ({ open, onClose, log }) => {
                             color="primary"
                             gutterBottom
                         >
-                            Status & Timing
+                            {t("Status & Timing", "الحالة والتوقيت")}
                         </Typography>
                         <Box sx={{ pl: 2 }}>
                             <DetailRow
-                                label="Status"
+                                label={t("Status", "الحالة")}
                                 value={
                                     <Chip
                                         icon={
@@ -160,7 +162,7 @@ const AuditLogDetailsModal = ({ open, onClose, log }) => {
                                                 <ErrorIcon />
                                             )
                                         }
-                                        label={log.isSuccess ? 'Success' : 'Failed'}
+                                        label={log.isSuccess ? t("Success", "نجح") : t("Failed", "فشل")}
                                         size="small"
                                         color={log.isSuccess ? 'success' : 'error'}
                                     />
@@ -168,7 +170,7 @@ const AuditLogDetailsModal = ({ open, onClose, log }) => {
                             />
                             {log.errorMessage && (
                                 <DetailRow
-                                    label="Error Message"
+                                    label={t("Error Message", "رسالة الخطأ")}
                                     value={
                                         <Typography color="error.main">
                                             {log.errorMessage}
@@ -177,11 +179,8 @@ const AuditLogDetailsModal = ({ open, onClose, log }) => {
                                 />
                             )}
                             <DetailRow
-                                label="Timestamp"
-                                value={format(
-                                    new Date(log.timestamp),
-                                    'MMMM d, yyyy h:mm:ss a'
-                                )}
+                                label={t("Timestamp", "الطابع الزمني")}
+                                value={formatAuditDate(log.timestamp, locale, { dateStyle: 'medium', timeStyle: 'medium' })}
                             />
                         </Box>
                     </Grid>
@@ -193,7 +192,7 @@ const AuditLogDetailsModal = ({ open, onClose, log }) => {
 
                     <Grid size={12}>
                         <DetailRow
-                            label="Log ID"
+                            label={t("Log ID", "معرّف السجل")}
                             value={
                                 <Typography
                                     variant="body2"
@@ -208,7 +207,7 @@ const AuditLogDetailsModal = ({ open, onClose, log }) => {
             </DialogContent>
 
             <DialogActions>
-                <Button onClick={onClose}>Close</Button>
+                <Button onClick={onClose}>{t("Close", "إغلاق")}</Button>
             </DialogActions>
         </Dialog>
     );

@@ -1,3 +1,5 @@
+import { roleName } from '../model/displayLabels';
+import { useLocale } from '@/shared/i18n';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -37,6 +39,7 @@ const IconWrapper = styled(Box)`
 `;
 
 const AccessDeniedPage = () => {
+    const { t } = useLocale();
     const navigate = useNavigate();
     const { userRole, currentUser } = usePermissions();
     const [reportOpen, setReportOpen] = useState(false);
@@ -71,7 +74,7 @@ const AccessDeniedPage = () => {
                     </IconWrapper>
 
                     <Typography variant="h4" gutterBottom color="error">
-                        Access Denied
+                        {t("Access Denied", "الوصول مرفوض")}
                     </Typography>
 
                     <Typography
@@ -79,7 +82,7 @@ const AccessDeniedPage = () => {
                         color="text.secondary"
                         sx={{ mb: 3 }}
                     >
-                        You don't have permission to access this page.
+                        {t("You don't have permission to access this page.", "ليس لديك صلاحية للوصول إلى هذه الصفحة.")}
                     </Typography>
 
                     {currentUser && (
@@ -88,10 +91,10 @@ const AccessDeniedPage = () => {
                             color="text.secondary"
                             sx={{ mb: 3 }}
                         >
-                            You are logged in as{' '}
-                            <strong>{currentUser.fullName}</strong> with role{' '}
+                            {t("You are logged in as", "أنت تستخدم الحساب")}{' '}
+                            <strong>{currentUser.fullName}</strong> {t("with role", "بالدور")}{' '}
                             <strong style={{ textTransform: 'capitalize' }}>
-                                {userRole}
+                                {roleName(userRole, t)}
                             </strong>
                             .
                         </Typography>
@@ -102,28 +105,27 @@ const AccessDeniedPage = () => {
                         color="text.secondary"
                         sx={{ mb: 4 }}
                     >
-                        If you believe this is an error, please contact your
-                        administrator.
+                        {t("If you believe this is an error, please contact your administrator.", "إذا كنت تعتقد أن هذا خطأ، فتواصل مع مدير النظام.")}
                     </Typography>
 
                     <Stack
                         direction={{ xs: 'column', sm: 'row' }}
                         spacing={2}
-                        justifyContent="center"
+                        sx={{ justifyContent: "center" }}
                     >
                         <Button
                             variant="outlined"
                             startIcon={<BackIcon />}
                             onClick={handleGoBack}
                         >
-                            Go Back
+                            {t("Go Back", "رجوع")}
                         </Button>
                         <Button
                             variant="contained"
                             startIcon={<HomeIcon />}
                             onClick={handleGoHome}
                         >
-                            Go to Dashboard
+                            {t("Go to Dashboard", "العودة إلى لوحة التحكم")}
                         </Button>
                         <Button
                             variant="outlined"
@@ -131,7 +133,7 @@ const AccessDeniedPage = () => {
                             startIcon={<BugReportIcon />}
                             onClick={() => setReportOpen(true)}
                         >
-                            Report This Issue
+                            {t("Report This Issue", "الإبلاغ عن المشكلة")}
                         </Button>
                     </Stack>
                 </StyledPaper>

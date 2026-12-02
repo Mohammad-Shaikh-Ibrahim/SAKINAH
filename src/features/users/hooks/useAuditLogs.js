@@ -1,4 +1,4 @@
-import { useQuery, useMutation } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useSelector } from 'react-redux';
 import { selectCurrentUser } from '../../auth/store/authSlice';
 import { usersRepository } from '../api/LocalStorageUsersRepository';
@@ -76,7 +76,9 @@ export function useExportAuditLogs() {
 
 // Log action mutation (internal use)
 export function useLogAction() {
+    const client = useQueryClient();
     return useMutation({
         mutationFn: (auditData) => usersRepository.logAction(auditData),
+        onSuccess: () => client.invalidateQueries({ queryKey: auditLogKeys.all }),
     });
 }

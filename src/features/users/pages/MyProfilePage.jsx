@@ -1,3 +1,5 @@
+import { roleDescription } from '../model/displayLabels';
+import { useLocale } from '@/shared/i18n';
 import React, { useState, useEffect } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import {
@@ -34,7 +36,7 @@ import { useCurrentUserDetails, useUpdateUser } from '../hooks/useUsers';
 import { usePermissions } from '../hooks/usePermissions';
 import RoleBadge from '../components/RoleBadge';
 import ChangePasswordModal from '../components/ChangePasswordModal';
-import { getRolePermissions, getRoleDefinition } from '../model/roles';
+import { getRoleDefinition } from '../model/roles';
 
 const ProfileHeader = styled(Box)`
     display: flex;
@@ -51,6 +53,7 @@ const LargeAvatar = styled(Avatar)`
 `;
 
 const MyProfilePage = () => {
+    const { t } = useLocale();
     const currentUser = useSelector(selectCurrentUser);
     const { data: userDetails, isLoading, refetch } = useCurrentUserDetails();
     const updateUser = useUpdateUser();
@@ -130,7 +133,7 @@ const MyProfilePage = () => {
     return (
         <Container maxWidth="lg">
             <Typography variant="h4" gutterBottom>
-                My Profile
+                {t("My Profile", "ملفي الشخصي")}
             </Typography>
 
             {/* Profile Header */}
@@ -162,18 +165,18 @@ const MyProfilePage = () => {
                 <Grid size={{ xs: 12, md: 8 }}>
                     <Paper sx={{ p: 3 }}>
                         <Typography variant="h6" gutterBottom>
-                            Profile Information
+                            {t("Profile Information", "معلومات الملف الشخصي")}
                         </Typography>
 
                         {saveSuccess && (
                             <Alert severity="success" sx={{ mb: 2 }}>
-                                Profile updated successfully!
+                                {t("Profile updated successfully!", "تم تحديث الملف الشخصي.")}
                             </Alert>
                         )}
 
                         {updateUser.error && (
                             <Alert severity="error" sx={{ mb: 2 }}>
-                                {updateUser.error.message || 'Failed to update profile'}
+                                {updateUser.error.message || t("Failed to update profile", "تعذّر تحديث الملف الشخصي")}
                             </Alert>
                         )}
 
@@ -184,17 +187,17 @@ const MyProfilePage = () => {
                                         name="fullName"
                                         control={control}
                                         rules={{
-                                            required: 'Full name is required',
+                                            required: t("Full name is required", "الاسم الكامل مطلوب"),
                                             minLength: {
                                                 value: 3,
                                                 message:
-                                                    'Name must be at least 3 characters',
+                                                    t("Name must be at least 3 characters", "يجب ألّا يقل الاسم عن ٣ أحرف"),
                                             },
                                         }}
                                         render={({ field }) => (
                                             <TextField
                                                 {...field}
-                                                label="Full Name"
+                                                label={t("Full Name", "الاسم الكامل")}
                                                 fullWidth
                                                 error={!!errors.fullName}
                                                 helperText={errors.fullName?.message}
@@ -205,11 +208,11 @@ const MyProfilePage = () => {
 
                                 <Grid size={12}>
                                     <TextField
-                                        label="Email"
+                                        label={t("Email", "البريد الإلكتروني")}
                                         value={userDetails?.email || ''}
                                         fullWidth
                                         disabled
-                                        helperText="Email cannot be changed"
+                                        helperText={t("Email cannot be changed", "لا يمكن تغيير البريد الإلكتروني")}
                                     />
                                 </Grid>
 
@@ -220,7 +223,7 @@ const MyProfilePage = () => {
                                         render={({ field }) => (
                                             <TextField
                                                 {...field}
-                                                label="Title (e.g., MD, RN)"
+                                                label={t("Title (e.g., MD, RN)", "المسمى المهني (مثل MD أو RN)")}
                                                 fullWidth
                                             />
                                         )}
@@ -234,7 +237,7 @@ const MyProfilePage = () => {
                                         render={({ field }) => (
                                             <TextField
                                                 {...field}
-                                                label="Specialization"
+                                                label={t("Specialization", "التخصص")}
                                                 fullWidth
                                             />
                                         )}
@@ -248,7 +251,7 @@ const MyProfilePage = () => {
                                         render={({ field }) => (
                                             <TextField
                                                 {...field}
-                                                label="License Number"
+                                                label={t("License Number", "رقم الترخيص")}
                                                 fullWidth
                                             />
                                         )}
@@ -261,14 +264,14 @@ const MyProfilePage = () => {
                                         control={control}
                                         rules={{
                                             pattern: {
-                                                value: /^[\d\s\-\+\(\)]*$/,
-                                                message: 'Invalid phone number',
+                                                value: /^[\d\s\-+()]*$/,
+                                                message: t("Invalid phone number", "رقم الهاتف غير صالح"),
                                             },
                                         }}
                                         render={({ field }) => (
                                             <TextField
                                                 {...field}
-                                                label="Phone"
+                                                label={t("Phone", "الهاتف")}
                                                 fullWidth
                                                 error={!!errors.phone}
                                                 helperText={errors.phone?.message}
@@ -281,7 +284,7 @@ const MyProfilePage = () => {
                                     <Stack
                                         direction="row"
                                         spacing={2}
-                                        justifyContent="flex-end"
+                                        sx={{ justifyContent: "flex-end" }}
                                     >
                                         <Button
                                             type="submit"
@@ -297,7 +300,7 @@ const MyProfilePage = () => {
                                                 !isDirty || updateUser.isPending
                                             }
                                         >
-                                            Save Changes
+                                            {t("Save Changes", "حفظ التغييرات")}
                                         </Button>
                                     </Stack>
                                 </Grid>
@@ -308,14 +311,14 @@ const MyProfilePage = () => {
 
                         {/* Password Section */}
                         <Typography variant="h6" gutterBottom>
-                            Security
+                            {t("Security", "الأمان")}
                         </Typography>
                         <Button
                             variant="outlined"
                             startIcon={<LockIcon />}
                             onClick={() => setPasswordModalOpen(true)}
                         >
-                            Change Password
+                            {t("Change Password", "تغيير كلمة المرور")}
                         </Button>
                     </Paper>
                 </Grid>
@@ -324,8 +327,9 @@ const MyProfilePage = () => {
                 <Grid size={{ xs: 12, md: 4 }}>
                     <Card>
                         <CardContent>
+                        <Alert severity="info" sx={{ mb: 2 }}>{t("Only use fictional details in this demo profile.", "استخدم بيانات وهمية فقط في هذا الملف التجريبي.")}</Alert>
                             <Typography variant="h6" gutterBottom>
-                                Role & Permissions
+                                {t("Role & Permissions", "الدور والصلاحيات")}
                             </Typography>
 
                             <Box sx={{ mb: 2 }}>
@@ -338,7 +342,7 @@ const MyProfilePage = () => {
                                     color="text.secondary"
                                     sx={{ mb: 2 }}
                                 >
-                                    {roleDefinition.description}
+                                    {roleDescription(userRole, roleDefinition.description, t)}
                                 </Typography>
                             )}
 
@@ -349,7 +353,7 @@ const MyProfilePage = () => {
                                 color="text.secondary"
                                 gutterBottom
                             >
-                                Your Permissions
+                                {t("Your Permissions", "صلاحياتك")}
                             </Typography>
 
                             <Box sx={{ maxHeight: 300, overflow: 'auto' }}>
@@ -364,13 +368,13 @@ const MyProfilePage = () => {
                                             </ListItemIcon>
                                             <ListItemText
                                                 primary={permission}
-                                                primaryTypographyProps={{
+                                                slotProps={{ primary: {
                                                     variant: 'body2',
                                                     sx: {
                                                         fontFamily: 'monospace',
                                                         fontSize: '0.75rem',
                                                     },
-                                                }}
+                                                } }}
                                             />
                                         </ListItem>
                                     ))}

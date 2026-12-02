@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useId } from 'react';
+import { useLocale } from '@/shared/i18n';
 import PropTypes from 'prop-types';
 import {
     Dialog,
@@ -15,28 +16,31 @@ export const ConfirmModal = ({
     message,
     onConfirm,
     onCancel,
-    confirmText = 'Confirm',
-    cancelText = 'Cancel',
+    confirmText,
+    cancelText,
     severity = 'primary',
 }) => {
+    const { t } = useLocale();
+    const titleId = useId();
+    const descriptionId = useId();
     return (
         <Dialog
             open={open}
             onClose={onCancel}
-            aria-labelledby="confirm-dialog-title"
-            aria-describedby="confirm-dialog-description"
+            aria-labelledby={titleId}
+            aria-describedby={descriptionId}
         >
-            <DialogTitle id="confirm-dialog-title">
+            <DialogTitle id={titleId}>
                 {title}
             </DialogTitle>
             <DialogContent>
-                <DialogContentText id="confirm-dialog-description">
+                <DialogContentText id={descriptionId}>
                     {message}
                 </DialogContentText>
             </DialogContent>
             <DialogActions sx={{ px: 3, pb: 2 }}>
                 <Button onClick={onCancel} color="inherit">
-                    {cancelText}
+                    {cancelText ?? t('Cancel', 'إلغاء')}
                 </Button>
                 <Button
                     onClick={onConfirm}
@@ -45,7 +49,7 @@ export const ConfirmModal = ({
                     autoFocus
                     disableElevation
                 >
-                    {confirmText}
+                    {confirmText ?? t('Confirm', 'تأكيد')}
                 </Button>
             </DialogActions>
         </Dialog>

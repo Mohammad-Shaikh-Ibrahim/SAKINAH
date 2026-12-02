@@ -1,3 +1,4 @@
+import { useLocale } from '@/shared/i18n';
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import { useDispatch } from 'react-redux';
@@ -27,6 +28,7 @@ import ScienceIcon from '@mui/icons-material/Science';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import { format } from 'date-fns';
+import { patientDate } from '../data/patientLocale';
 import { v4 as uuidv4 } from 'uuid';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { useUpdatePatient } from '../api/usePatients';
@@ -35,16 +37,17 @@ import { selectCurrentUser } from '../../auth/store/authSlice';
 import { PermissionGuard } from '../../users';
 
 const COMMON_PANELS = [
-    { label: 'Complete Blood Count (CBC)', tests: ['WBC', 'RBC', 'Hemoglobin', 'Hematocrit', 'Platelets'] },
-    { label: 'Basic Metabolic Panel', tests: ['Glucose', 'BUN', 'Creatinine', 'eGFR', 'Sodium', 'Potassium', 'Chloride', 'CO₂'] },
-    { label: 'Lipid Panel', tests: ['Total Cholesterol', 'LDL', 'HDL', 'Triglycerides'] },
-    { label: 'Liver Function Tests', tests: ['ALT', 'AST', 'ALP', 'Bilirubin Total', 'Albumin'] },
-    { label: 'Thyroid Panel', tests: ['TSH', 'Free T4', 'Free T3'] },
-    { label: 'HbA1c / Diabetes', tests: ['HbA1c', 'Fasting Glucose', 'Insulin'] },
-    { label: 'Custom', tests: [] },
+    { label: 'Complete Blood Count (CBC)', ar: 'تعداد الدم الكامل (CBC)', tests: ['WBC', 'RBC', 'Hemoglobin', 'Hematocrit', 'Platelets'] },
+    { label: 'Basic Metabolic Panel', ar: 'فحوص الأيض الأساسية', tests: ['Glucose', 'BUN', 'Creatinine', 'eGFR', 'Sodium', 'Potassium', 'Chloride', 'CO₂'] },
+    { label: 'Lipid Panel', ar: 'فحوص الدهون', tests: ['Total Cholesterol', 'LDL', 'HDL', 'Triglycerides'] },
+    { label: 'Liver Function Tests', ar: 'فحوص وظائف الكبد', tests: ['ALT', 'AST', 'ALP', 'Bilirubin Total', 'Albumin'] },
+    { label: 'Thyroid Panel', ar: 'فحوص الغدة الدرقية', tests: ['TSH', 'Free T4', 'Free T3'] },
+    { label: 'HbA1c / Diabetes', ar: 'السكر التراكمي (HbA1c)', tests: ['HbA1c', 'Fasting Glucose', 'Insulin'] },
+    { label: 'Custom', ar: 'مخصص', tests: [] },
 ];
 
 const LabResultCard = ({ result }) => {
+    const { t, locale } = useLocale();
     const [expanded, setExpanded] = useState(false);
     const abnormalCount = (result.tests ?? []).filter(t => t.isAbnormal).length;
 
@@ -56,27 +59,27 @@ const LabResultCard = ({ result }) => {
                         <Typography variant="subtitle2" fontWeight="bold">{result.panelName}</Typography>
                         <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 0.25 }}>
                             <Typography variant="caption" color="text.secondary">
-                                {format(new Date(result.date), 'MMM d, yyyy')}
+                                {patientDate(result.date, locale)}
                             </Typography>
                             {result.labName && (
                                 <Typography variant="caption" color="text.secondary">· {result.labName}</Typography>
                             )}
                             {result.orderedBy && (
-                                <Typography variant="caption" color="text.secondary">· Dr. {result.orderedBy}</Typography>
+                                <Typography variant="caption" color="text.secondary">{t("· Dr.", "· د.")} {result.orderedBy}</Typography>
                             )}
                         </Stack>
                     </Box>
                     <Stack direction="row" spacing={1} alignItems="center">
                         {abnormalCount > 0 && (
                             <Chip
-                                label={`${abnormalCount} abnormal`}
+                                label={t(`${abnormalCount} marked abnormal`, `نتائج محددة كغير طبيعية: ${abnormalCount}`)}
                                 size="small"
                                 color="error"
                                 variant="outlined"
                                 sx={{ height: 20, fontSize: '0.6rem' }}
                             />
                         )}
-                        <IconButton size="small" onClick={() => setExpanded(v => !v)}>
+                        <IconButton aria-expanded={expanded} aria-label={expanded ? t("Collapse results", "طي النتائج") : t("Expand results", "توسيع النتائج")} size="small" onClick={() => setExpanded(v => !v)}>
                             {expanded ? <ExpandLessIcon fontSize="small" /> : <ExpandMoreIcon fontSize="small" />}
                         </IconButton>
                     </Stack>
@@ -84,35 +87,35 @@ const LabResultCard = ({ result }) => {
 
                 <Collapse in={expanded}>
                     {(result.tests ?? []).length > 0 && (
-                        <Table size="small" sx={{ mt: 1 }}>
+                        <Box sx={{ overflowX: "auto" }}><Table size="small" sx={{ mt: 1, minWidth: 500 }}>
                             <TableHead>
                                 <TableRow>
-                                    <TableCell sx={{ fontWeight: 600, fontSize: '0.75rem', color: 'text.secondary' }}>Test</TableCell>
-                                    <TableCell sx={{ fontWeight: 600, fontSize: '0.75rem', color: 'text.secondary' }}>Value</TableCell>
-                                    <TableCell sx={{ fontWeight: 600, fontSize: '0.75rem', color: 'text.secondary' }}>Unit</TableCell>
-                                    <TableCell sx={{ fontWeight: 600, fontSize: '0.75rem', color: 'text.secondary' }}>Reference Range</TableCell>
-                                    <TableCell sx={{ fontWeight: 600, fontSize: '0.75rem', color: 'text.secondary' }}>Status</TableCell>
+                                    <TableCell sx={{ fontWeight: 600, fontSize: '0.75rem', color: 'text.secondary' }}>{t("Test", "الفحص")}</TableCell>
+                                    <TableCell sx={{ fontWeight: 600, fontSize: '0.75rem', color: 'text.secondary' }}>{t("Value", "القيمة")}</TableCell>
+                                    <TableCell sx={{ fontWeight: 600, fontSize: '0.75rem', color: 'text.secondary' }}>{t("Unit", "الوحدة")}</TableCell>
+                                    <TableCell sx={{ fontWeight: 600, fontSize: '0.75rem', color: 'text.secondary' }}>{t("Reference Range", "النطاق المرجعي")}</TableCell>
+                                    <TableCell sx={{ fontWeight: 600, fontSize: '0.75rem', color: 'text.secondary' }}>{t("Status", "الحالة")}</TableCell>
                                 </TableRow>
                             </TableHead>
                             <TableBody>
-                                {result.tests.map((t, i) => (
-                                    <TableRow key={i} sx={{ bgcolor: t.isAbnormal ? 'error.50' : 'transparent' }}>
-                                        <TableCell sx={{ fontSize: '0.8rem' }}>{t.name}</TableCell>
-                                        <TableCell sx={{ fontSize: '0.8rem', fontWeight: t.isAbnormal ? 700 : 400, color: t.isAbnormal ? 'error.main' : 'inherit' }}>
-                                            {t.value}
+                                {result.tests.map((test, i) => (
+                                    <TableRow key={i} sx={{ bgcolor: test.isAbnormal ? 'error.50' : 'transparent' }}>
+                                        <TableCell sx={{ fontSize: '0.8rem' }}>{test.name}</TableCell>
+                                        <TableCell sx={{ fontSize: '0.8rem', fontWeight: test.isAbnormal ? 700 : 400, color: test.isAbnormal ? 'error.main' : 'inherit' }}>
+                                            {test.value}
                                         </TableCell>
-                                        <TableCell sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>{t.unit}</TableCell>
-                                        <TableCell sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>{t.referenceRange}</TableCell>
+                                        <TableCell sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>{test.unit}</TableCell>
+                                        <TableCell sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>{test.referenceRange}</TableCell>
                                         <TableCell>
-                                            {t.isAbnormal
-                                                ? <Chip label="Abnormal" size="small" color="error" sx={{ height: 18, fontSize: '0.6rem' }} />
-                                                : <Chip label="Normal" size="small" color="success" sx={{ height: 18, fontSize: '0.6rem' }} />
+                                            {test.isAbnormal
+                                                ? <Chip label={t("Abnormal", "غير طبيعي")} size="small" color="error" sx={{ height: 18, fontSize: '0.6rem' }} />
+                                                : <Chip label={t("Normal", "طبيعي")} size="small" color="success" sx={{ height: 18, fontSize: '0.6rem' }} />
                                             }
                                         </TableCell>
                                     </TableRow>
                                 ))}
                             </TableBody>
-                        </Table>
+                        </Table></Box>
                     )}
                     {result.notes && (
                         <Alert severity="info" sx={{ mt: 1, py: 0.5 }}>{result.notes}</Alert>
@@ -135,6 +138,7 @@ LabResultCard.propTypes = {
 };
 
 const LabResultForm = ({ patientId, existingResults, onSuccess }) => {
+    const { t } = useLocale();
     const dispatch = useDispatch();
     const currentUser = useSelector(selectCurrentUser);
     const updateMutation = useUpdatePatient();
@@ -166,7 +170,7 @@ const LabResultForm = ({ patientId, existingResults, onSuccess }) => {
     const onSubmit = async (data) => {
         const validTests = data.tests.filter(t => t.name.trim() && t.value.trim());
         if (validTests.length === 0) {
-            dispatch(showToast({ message: 'Add at least one test result', severity: 'warning' }));
+            dispatch(showToast({ message: t("Add at least one test result", "أضف نتيجة فحص واحدة على الأقل"), severity: 'warning' }));
             return;
         }
         const newResult = {
@@ -188,12 +192,12 @@ const LabResultForm = ({ patientId, existingResults, onSuccess }) => {
                 id: patientId,
                 updates: { labResults: [newResult, ...(existingResults ?? [])] },
             });
-            dispatch(showToast({ message: 'Lab results saved', severity: 'success' }));
+            dispatch(showToast({ message: t("Lab results saved", "تم حفظ نتائج المختبر"), severity: 'success' }));
             reset();
             setSelectedPanel('');
             onSuccess?.();
         } catch {
-            dispatch(showToast({ message: 'Failed to save lab results', severity: 'error' }));
+            dispatch(showToast({ message: t("Failed to save lab results", "تعذّر حفظ نتائج المختبر"), severity: 'error' }));
         }
     };
 
@@ -201,7 +205,7 @@ const LabResultForm = ({ patientId, existingResults, onSuccess }) => {
         <Card variant="outlined" sx={{ mb: 3, border: '1px solid', borderColor: 'primary.light' }}>
             <CardContent>
                 <Typography variant="subtitle1" fontWeight="bold" color="primary" gutterBottom>
-                    Record Lab Results
+                    {t("Record Lab Results", "تسجيل نتائج المختبر")}
                 </Typography>
 
                 <Stack spacing={2} component="form" onSubmit={handleSubmit(onSubmit)}>
@@ -209,59 +213,59 @@ const LabResultForm = ({ patientId, existingResults, onSuccess }) => {
                     <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
                         <TextField
                             select
-                            label="Common Panels"
+                            label={t("Common Panels", "مجموعات الفحوص الشائعة")}
                             value={selectedPanel}
                             onChange={e => handlePanelSelect(e.target.value)}
                             size="small"
                             sx={{ minWidth: 220 }}
                         >
                             {COMMON_PANELS.map(p => (
-                                <MenuItem key={p.label} value={p.label}>{p.label}</MenuItem>
+                                <MenuItem key={p.label} value={p.label}>{t(p.label, p.ar)}</MenuItem>
                             ))}
                         </TextField>
                         <TextField
                             {...register('panelName', { required: true })}
-                            label="Panel / Test Name"
+                            label={t("Panel / Test Name", "اسم المجموعة / الفحص")}
                             size="small"
                             sx={{ flex: 1 }}
-                            placeholder="e.g. CBC, Lipid Panel"
+                            placeholder={t("e.g. CBC, lipid panel", "مثل: تعداد الدم الكامل أو فحوص الدهون")}
                         />
                         <TextField
                             {...register('date', { required: true })}
-                            label="Test Date"
+                            label={t("Test Date", "تاريخ الفحص")}
                             type="date"
                             size="small"
-                            InputLabelProps={{ shrink: true }}
+                            slotProps={{ inputLabel: { shrink: true } }}
                             sx={{ width: 160 }}
                         />
                     </Stack>
 
                     <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-                        <TextField {...register('labName')} label="Laboratory Name" size="small" sx={{ flex: 1 }} />
-                        <TextField {...register('orderedBy')} label="Ordered By" size="small" sx={{ flex: 1 }} />
+                        <TextField {...register('labName')} label={t("Laboratory Name", "اسم المختبر")} size="small" sx={{ flex: 1 }} />
+                        <TextField {...register('orderedBy')} label={t("Ordered By", "الجهة الطالبة")} size="small" sx={{ flex: 1 }} />
                     </Stack>
 
                     {/* Tests rows */}
                     <Box>
                         <Typography variant="caption" fontWeight="bold" color="text.secondary" sx={{ mb: 1, display: 'block' }}>
-                            Test Results
+                            {t("Test Results", "نتائج الفحوص")}
                         </Typography>
                         {fields.map((field, idx) => (
-                            <Stack key={field.id} direction="row" spacing={1} sx={{ mb: 1 }} alignItems="center">
-                                <TextField {...register(`tests.${idx}.name`)}        label="Test"       size="small" sx={{ flex: 2 }} />
-                                <TextField {...register(`tests.${idx}.value`)}       label="Value"      size="small" sx={{ flex: 1 }} />
-                                <TextField {...register(`tests.${idx}.unit`)}        label="Unit"       size="small" sx={{ flex: 1 }} />
-                                <TextField {...register(`tests.${idx}.referenceRange`)} label="Ref Range" size="small" sx={{ flex: 1.5 }} />
+                            <Stack key={field.id} direction={{ xs: "column", md: "row" }} spacing={1} sx={{ mb: 2 }} alignItems={{ xs: "stretch", md: "center" }}>
+                                <TextField {...register(`tests.${idx}.name`)}        label={t("Test", "الفحص")}       size="small" sx={{ flex: 2 }} />
+                                <TextField {...register(`tests.${idx}.value`)}       label={t("Value", "القيمة")}      size="small" sx={{ flex: 1 }} />
+                                <TextField {...register(`tests.${idx}.unit`)}        label={t("Unit", "الوحدة")}       size="small" sx={{ flex: 1 }} />
+                                <TextField {...register(`tests.${idx}.referenceRange`)} label={t("Ref Range", "النطاق المرجعي")} size="small" sx={{ flex: 1.5 }} />
                                 <TextField
                                     {...register(`tests.${idx}.isAbnormal`)}
-                                    select label="Status" size="small" sx={{ flex: 1 }}
+                                    select label={t("Status", "الحالة")} size="small" sx={{ flex: 1 }}
                                     defaultValue="false"
                                 >
-                                    <MenuItem value="false">Normal</MenuItem>
-                                    <MenuItem value="true">Abnormal</MenuItem>
+                                    <MenuItem value="false">{t("Normal", "طبيعي")}</MenuItem>
+                                    <MenuItem value="true">{t("Abnormal", "غير طبيعي")}</MenuItem>
                                 </TextField>
                                 {fields.length > 1 && (
-                                    <IconButton size="small" onClick={() => remove(idx)} color="error">×</IconButton>
+                                    <IconButton aria-label={t("Remove test result", "إزالة نتيجة الفحص")} size="small" onClick={() => remove(idx)} color="error">×</IconButton>
                                 )}
                             </Stack>
                         ))}
@@ -270,11 +274,11 @@ const LabResultForm = ({ patientId, existingResults, onSuccess }) => {
                             startIcon={<AddIcon />}
                             onClick={() => append({ name: '', value: '', unit: '', referenceRange: '', isAbnormal: 'false' })}
                         >
-                            Add Row
+                            {t("Add Row", "إضافة صف")}
                         </Button>
                     </Box>
 
-                    <TextField {...register('notes')} label="Notes / Interpretation" multiline rows={2} size="small" fullWidth />
+                    <TextField {...register('notes')} label={t("Notes / Interpretation", "ملاحظات / تفسير")} multiline rows={2} size="small" fullWidth />
 
                     <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                         <Button
@@ -284,7 +288,7 @@ const LabResultForm = ({ patientId, existingResults, onSuccess }) => {
                             disabled={updateMutation.isPending}
                             sx={{ bgcolor: 'primary.main' }}
                         >
-                            {updateMutation.isPending ? 'Saving…' : 'Save Results'}
+                            {updateMutation.isPending ? t("Saving…", "جارٍ الحفظ…") : t("Save Results", "حفظ النتائج")}
                         </Button>
                     </Box>
                 </Stack>
@@ -300,6 +304,7 @@ LabResultForm.propTypes = {
 };
 
 export const PatientLabResultsTab = ({ patientId, patient }) => {
+    const { t } = useLocale();
     const [showForm, setShowForm] = useState(false);
     const labResults = patient?.labResults ?? [];
 
@@ -312,7 +317,7 @@ export const PatientLabResultsTab = ({ patientId, patient }) => {
                     onClick={() => setShowForm(v => !v)}
                     sx={{ mb: 2 }}
                 >
-                    {showForm ? 'Hide Form' : 'Record Lab Results'}
+                    {showForm ? t("Hide Form", "إخفاء النموذج") : t("Record Lab Results", "تسجيل نتائج المختبر")}
                 </Button>
                 <Collapse in={showForm}>
                     <LabResultForm
@@ -326,13 +331,13 @@ export const PatientLabResultsTab = ({ patientId, patient }) => {
             {labResults.length === 0 ? (
                 <Box sx={{ textAlign: 'center', py: 5, color: 'text.secondary' }}>
                     <ScienceIcon sx={{ fontSize: 48, opacity: 0.3, mb: 1, display: 'block', mx: 'auto' }} />
-                    <Typography variant="body2">No lab results recorded yet.</Typography>
+                    <Typography variant="body2">{t("No lab results recorded yet.", "لا توجد نتائج مختبر مسجّلة بعد.")}</Typography>
                 </Box>
             ) : (
                 <>
                     <Divider sx={{ mb: 2 }} />
                     <Typography variant="subtitle2" fontWeight="bold" gutterBottom>
-                        {labResults.length} result set{labResults.length !== 1 ? 's' : ''}
+                        {labResults.length} {t("result set", "مجموعة النتائج")}{labResults.length !== 1 ? 's' : ''}
                     </Typography>
                     {labResults.map((result, i) => (
                         <LabResultCard key={result.id ?? i} result={result} />

@@ -1,3 +1,5 @@
+import { accessName, formatAuditDate, roleName } from '../model/displayLabels';
+import { useLocale } from '@/shared/i18n';
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import { useForm, Controller } from 'react-hook-form';
@@ -36,7 +38,6 @@ import {
     Person as PersonIcon,
 } from '@mui/icons-material';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import { format } from 'date-fns';
 import {
     usePatientAccessList,
     useGrantPatientAccess,
@@ -66,7 +67,8 @@ const accessLevelOptions = [
 ];
 
 const PatientAccessManagement = ({ patientId, patientName }) => {
-    const { canGrantPatientAccess, isDoctor, isAdmin } = usePermissions();
+    const { t, locale } = useLocale();
+    const { canGrantPatientAccess } = usePermissions();
     const [shareModalOpen, setShareModalOpen] = useState(false);
     const [revokeConfirm, setRevokeConfirm] = useState(null);
 
@@ -174,14 +176,14 @@ const PatientAccessManagement = ({ patientId, patientName }) => {
                         mb: 2,
                     }}
                 >
-                    <Typography variant="h6">Patient Access</Typography>
+                    <Typography variant="h6">{t("Patient Access", "الوصول إلى المريض")}</Typography>
                     <Button
                         variant="outlined"
                         startIcon={<PersonAddIcon />}
                         onClick={handleOpenShareModal}
                         size="small"
                     >
-                        Share Patient
+                        {t("Share Patient", "مشاركة سجل المريض")}
                     </Button>
                 </Box>
 
@@ -195,7 +197,7 @@ const PatientAccessManagement = ({ patientId, patientName }) => {
                         color="text.secondary"
                         sx={{ py: 2, textAlign: 'center' }}
                     >
-                        No staff members have access to this patient yet.
+                        {t("No staff members have access to this patient yet.", "لم يُمنح أي موظف حق الوصول إلى هذا المريض بعد.")}
                     </Typography>
                 ) : (
                     <List dense>
@@ -208,7 +210,7 @@ const PatientAccessManagement = ({ patientId, patientName }) => {
                                 </ListItemAvatar>
                                 <ListItemText
                                     primary={
-                                        <Stack direction="row" spacing={1} alignItems="center">
+                                        <Stack direction="row" spacing={1} sx={{ alignItems: "center" }} >
                                             <Typography variant="body2">
                                                 {access.userName}
                                             </Typography>
@@ -222,7 +224,7 @@ const PatientAccessManagement = ({ patientId, patientName }) => {
                                     secondary={
                                         <Box component="span">
                                             <Chip
-                                                label={access.accessLevel}
+                                                label={accessName(access.accessLevel, t)}
                                                 size="small"
                                                 sx={{ mr: 1, textTransform: 'capitalize' }}
                                             />
@@ -231,22 +233,16 @@ const PatientAccessManagement = ({ patientId, patientName }) => {
                                                 variant="caption"
                                                 color="text.secondary"
                                             >
-                                                Granted{' '}
-                                                {format(
-                                                    new Date(access.grantedDate),
-                                                    'MMM d, yyyy'
-                                                )}
+                                                {t("Granted", "مُنح")}{' '}
+                                                {formatAuditDate(access.grantedDate, locale, { dateStyle: 'medium' })}
                                                 {access.expiresDate &&
-                                                    ` • Expires ${format(
-                                                        new Date(access.expiresDate),
-                                                        'MMM d, yyyy'
-                                                    )}`}
+                                                    t(` · Expires ${formatAuditDate(access.expiresDate, locale)}`, ` · ينتهي في ${formatAuditDate(access.expiresDate, locale)}`)}
                                             </Typography>
                                         </Box>
                                     }
                                 />
                                 <ListItemSecondaryAction>
-                                    <Tooltip title="Revoke Access">
+                                    <Tooltip title={t("Revoke Access", "إلغاء الوصول")}>
                                         <IconButton
                                             edge="end"
                                             color="error"
@@ -270,44 +266,43 @@ const PatientAccessManagement = ({ patientId, patientName }) => {
                     fullWidth
                 >
                     <form onSubmit={handleSubmit(onSubmitShare)}>
-                        <DialogTitle>Share Patient Access</DialogTitle>
+                        <DialogTitle>{t("Share Patient Access", "مشاركة الوصول إلى سجل المريض")}</DialogTitle>
 
                         <DialogContent dividers>
                             {grantAccess.error && (
                                 <Alert severity="error" sx={{ mb: 2 }}>
-                                    {grantAccess.error.message || 'Failed to grant access'}
+                                    {grantAccess.error.message || t("Failed to grant access", "تعذّر منح الوصول")}
                                 </Alert>
                             )}
 
                             <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                                Grant access to <strong>{patientName}</strong> for a staff
-                                member.
+                                {t("Grant access to", "منح حق الوصول إلى")} <strong>{patientName}</strong> {t("for a staff member.", "لأحد الموظفين.")}
                             </Typography>
 
                             <Stack spacing={2}>
                                 <Controller
                                     name="userId"
                                     control={control}
-                                    rules={{ required: 'Please select a user' }}
+                                    rules={{ required: t("Please select a user", "يرجى اختيار مستخدم") }}
                                     render={({ field }) => (
                                         <FormControl fullWidth error={!!errors.userId}>
-                                            <InputLabel>Staff Member</InputLabel>
-                                            <Select {...field} label="Staff Member">
+                                            <InputLabel>{t("Staff member", "الموظف")}</InputLabel>
+                                            <Select {...field} label={t("Staff member", "الموظف")}>
                                                 {sortedRoles.length === 0 ? (
                                                     <MenuItem disabled>
-                                                        No available users
+                                                        {t('No available users', 'لا يوجد مستخدمون متاحون')}
                                                     </MenuItem>
                                                 ) : (
                                                     sortedRoles.map((role) => [
                                                         <ListSubheader key={`header-${role}`} sx={{ textTransform: 'capitalize', fontWeight: 'bold', color: 'primary.main', bgcolor: 'background.paper' }}>
-                                                            {role}s
+                                                            {roleName(role, t)}
                                                         </ListSubheader>,
                                                         ...availableUsersByRole[role].map((user) => (
                                                             <MenuItem key={user.id} value={user.id}>
                                                                 <Stack
                                                                     direction="row"
                                                                     spacing={1}
-                                                                    alignItems="center"
+                                                                    sx={{ alignItems: "center" }}
                                                                 >
                                                                     <span>{user.fullName}</span>
                                                                     <Typography variant="caption" color="text.secondary">
@@ -331,11 +326,11 @@ const PatientAccessManagement = ({ patientId, patientName }) => {
                                 <Controller
                                     name="accessLevel"
                                     control={control}
-                                    rules={{ required: 'Access level is required' }}
+                                    rules={{ required: t("Access level is required", "مستوى الوصول مطلوب") }}
                                     render={({ field }) => (
                                         <FormControl fullWidth>
-                                            <InputLabel>Access Level</InputLabel>
-                                            <Select {...field} label="Access Level">
+                                            <InputLabel>{t("Access Level", "مستوى الوصول")}</InputLabel>
+                                            <Select {...field} label={t("Access Level", "مستوى الوصول")}>
                                                 {accessLevelOptions.map((option) => (
                                                     <MenuItem
                                                         key={option.value}
@@ -343,13 +338,17 @@ const PatientAccessManagement = ({ patientId, patientName }) => {
                                                     >
                                                         <Box>
                                                             <Typography variant="body2">
-                                                                {option.label}
+                                                                {accessName(option.value, t)}
                                                             </Typography>
                                                             <Typography
                                                                 variant="caption"
                                                                 color="text.secondary"
                                                             >
-                                                                {option.description}
+                                                                {option.value === 'full'
+                                                                    ? t('Can view and edit the sample record', 'يمكنه عرض السجل التجريبي وتعديله')
+                                                                    : option.value === 'read-only'
+                                                                      ? t('Can only view the sample record', 'يمكنه عرض السجل التجريبي فقط')
+                                                                      : t('Access depends on the demo role', 'يعتمد الوصول على الدور التجريبي')}
                                                             </Typography>
                                                         </Box>
                                                     </MenuItem>
@@ -364,7 +363,7 @@ const PatientAccessManagement = ({ patientId, patientName }) => {
                                     control={control}
                                     render={({ field }) => (
                                         <DatePicker
-                                            label="Expiration Date (Optional)"
+                                            label={t("Expiration Date (Optional)", "تاريخ الانتهاء (اختياري)")}
                                             value={field.value}
                                             onChange={field.onChange}
                                             minDate={new Date()}
@@ -372,7 +371,7 @@ const PatientAccessManagement = ({ patientId, patientName }) => {
                                                 textField: {
                                                     fullWidth: true,
                                                     helperText:
-                                                        'Leave empty for permanent access',
+                                                        t("Leave empty for permanent access", "اتركه فارغًا لوصول غير محدد المدة"),
                                                 },
                                             }}
                                         />
@@ -383,28 +382,28 @@ const PatientAccessManagement = ({ patientId, patientName }) => {
                                     name="reason"
                                     control={control}
                                     rules={{
-                                        required: 'Please provide a reason',
+                                        required: t("Please provide a reason", "يرجى ذكر السبب"),
                                         minLength: {
                                             value: 10,
                                             message:
-                                                'Reason must be at least 10 characters',
+                                                t("Reason must be at least 10 characters", "يجب ألّا يقل السبب عن ١٠ أحرف"),
                                         },
                                         maxLength: {
                                             value: 500,
-                                            message: 'Reason cannot exceed 500 characters',
+                                            message: t("Reason cannot exceed 500 characters", "يجب ألّا يتجاوز السبب ٥٠٠ حرف"),
                                         },
                                     }}
                                     render={({ field }) => (
                                         <TextField
                                             {...field}
-                                            label="Reason for Access"
+                                            label={t("Reason for Access", "سبب منح الوصول")}
                                             multiline
                                             rows={3}
                                             fullWidth
                                             error={!!errors.reason}
                                             helperText={
                                                 errors.reason?.message ||
-                                                'Explain why this staff member needs access'
+                                                t("Explain why this staff member needs access", "اشرح سبب حاجة الموظف إلى الوصول")
                                             }
                                         />
                                     )}
@@ -413,7 +412,7 @@ const PatientAccessManagement = ({ patientId, patientName }) => {
                         </DialogContent>
 
                         <DialogActions>
-                            <Button onClick={handleCloseShareModal}>Cancel</Button>
+                            <Button onClick={handleCloseShareModal}>{t("Cancel", "إلغاء")}</Button>
                             <Button
                                 type="submit"
                                 variant="contained"
@@ -424,7 +423,7 @@ const PatientAccessManagement = ({ patientId, patientName }) => {
                                     ) : null
                                 }
                             >
-                                Grant Access
+                                {t("Grant Access", "منح الوصول")}
                             </Button>
                         </DialogActions>
                     </form>
@@ -435,9 +434,9 @@ const PatientAccessManagement = ({ patientId, patientName }) => {
                     open={!!revokeConfirm}
                     onClose={() => setRevokeConfirm(null)}
                     onConfirm={handleRevoke}
-                    title="Revoke Patient Access"
-                    message={`Are you sure you want to revoke ${revokeConfirm?.userName}'s access to this patient? They will no longer be able to view or update this patient's information.`}
-                    confirmText="Revoke Access"
+                    title={t("Revoke Patient Access", "إلغاء الوصول إلى المريض")}
+                    message={t(`Revoke ${revokeConfirm?.userName}’s access to this sample patient?`, `هل تريد إلغاء وصول ${revokeConfirm?.userName} إلى سجل هذا المريض التجريبي؟`)}
+                    confirmText={t("Revoke Access", "إلغاء الوصول")}
                     confirmColor="error"
                     loading={revokeAccess.isPending}
                 />

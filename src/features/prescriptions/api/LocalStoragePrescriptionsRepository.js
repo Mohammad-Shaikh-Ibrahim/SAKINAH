@@ -2,12 +2,10 @@ import { v4 as uuidv4 } from 'uuid';
 import { BaseRepository } from '../../../shared/api/BaseRepository';
 import prescriptionsSeed from './prescriptions.seed.json';
 import medicationDatabaseSeed from './medicationDatabase.seed.json';
-import drugInteractionsSeed from './drugInteractions.seed.json';
 import { secureStore } from '../../../shared/utils/secureStore';
 import { logger } from '../../../shared/utils/logger';
 
 const STORAGE_KEY_MEDICATIONS = 'sakinah_medication_db';
-const STORAGE_KEY_INTERACTIONS = 'sakinah_drug_interactions';
 const STORAGE_KEY_ALLERGIES = 'sakinah_patient_allergies';
 const STORAGE_KEY_REFILL_REQUESTS = 'sakinah_refill_requests';
 
@@ -28,9 +26,6 @@ class LocalStoragePrescriptionsRepository extends BaseRepository {
         if (!secureStore.getItem(STORAGE_KEY_MEDICATIONS)) {
             secureStore.setItem(STORAGE_KEY_MEDICATIONS, medicationDatabaseSeed.medications || []);
         }
-        if (!secureStore.getItem(STORAGE_KEY_INTERACTIONS)) {
-            secureStore.setItem(STORAGE_KEY_INTERACTIONS, drugInteractionsSeed.interactions || []);
-        }
         if (!secureStore.getItem(STORAGE_KEY_ALLERGIES)) {
             secureStore.setItem(STORAGE_KEY_ALLERGIES, prescriptionsSeed.patientAllergies || []);
         }
@@ -38,7 +33,6 @@ class LocalStoragePrescriptionsRepository extends BaseRepository {
 
     // --- Helpers ---
     _getMedications() { return secureStore.getItem(STORAGE_KEY_MEDICATIONS) || []; }
-    _getInteractions() { return secureStore.getItem(STORAGE_KEY_INTERACTIONS) || []; }
     _getAllergies() { return secureStore.getItem(STORAGE_KEY_ALLERGIES) || []; }
     _saveAllergies(allergies) { secureStore.setItem(STORAGE_KEY_ALLERGIES, allergies); }
 
@@ -53,6 +47,13 @@ class LocalStoragePrescriptionsRepository extends BaseRepository {
             prescriptionDate: new Date().toISOString(),
             status: 'active',
             ...data,
+            medications: (data.medications || []).map(medication => ({
+                ...medication,
+                id: medication.id || `med-${uuidv4()}`,
+                status: medication.status || 'active',
+                refillsUsed: 0,
+                refills: Math.max(0, Math.floor(Number(medication.refills) || 0)),
+            })),
         });
     }
 

@@ -80,7 +80,7 @@ class AuthorizationService {
     }
 
     // Resource-specific authorization
-    async canAccessResource(userId, resource, action, resourceId = null) {
+    async canAccessResource(userId, resource, action, _resourceId = null) {
         const user = await this._getUser(userId);
         if (!user) return false;
 
@@ -168,7 +168,7 @@ class AuthorizationService {
     }
 
     // Field-level permissions for patients
-    getAllowedPatientFields(userRole, accessLevel = 'full') {
+    getAllowedPatientFields(userRole, _accessLevel = 'full') {
         if (!userRole) return [];
 
         // Admin and Doctor get all fields

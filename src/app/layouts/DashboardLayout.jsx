@@ -1,129 +1,114 @@
-import React, { useState, useMemo } from 'react';
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
+import { Button } from '@mui/material';
+import SpaceDashboardOutlined from '@mui/icons-material/SpaceDashboardOutlined';
+import PeopleAltOutlined from '@mui/icons-material/PeopleAltOutlined';
+import CalendarMonthOutlined from '@mui/icons-material/CalendarMonthOutlined';
+import EventAvailableOutlined from '@mui/icons-material/EventAvailableOutlined';
+import MedicationOutlined from '@mui/icons-material/MedicationOutlined';
+import PendingActionsOutlined from '@mui/icons-material/PendingActionsOutlined';
+import BarChartOutlined from '@mui/icons-material/BarChartOutlined';
+import AdminPanelSettingsOutlined from '@mui/icons-material/AdminPanelSettingsOutlined';
+import HistoryOutlined from '@mui/icons-material/HistoryOutlined';
+import AccountCircleOutlined from '@mui/icons-material/AccountCircleOutlined';
+import HelpOutline from '@mui/icons-material/HelpOutlined';
 import { logoutAction as logout, selectCurrentUser } from '../../features/auth';
-import { Box, Container, Typography } from '@mui/material';
-import { ConfirmModal } from '../../shared/ui/ConfirmModal';
-import { usePermissions, ROLE_COLORS } from '../../features/users';
-import { usePendingApprovalsCount } from '../../features/users/hooks/useUsers';
+import { usePermissions } from '../../features/users';
 import { ReportIssueModal } from '../../features/help/components/ReportIssueModal';
-import { DashboardNavbar } from './DashboardNavbar';
-import { DashboardDrawer } from './DashboardDrawer';
+import { ConfirmModal } from '@/shared/ui/ConfirmModal';
+import { Brand } from '@/shared/brand/Brand';
+import { useLocale } from '@/shared/i18n';
+import { LanguageSwitch } from '@/shared/i18n/LanguageSwitch';
+import { WorkspaceDates } from '../providers/WorkspaceDates';
+import './workspace.css';
 
-export const DashboardLayout = () => {
+const navigation = [
+    { to: '/dashboard', en: 'Overview', ar: 'نظرة عامة', icon: SpaceDashboardOutlined },
+    { to: '/dashboard/patients', en: 'Patients', ar: 'المرضى', icon: PeopleAltOutlined, permission: 'patients.read' },
+    { to: '/dashboard/appointments', en: 'Appointments', ar: 'المواعيد', icon: CalendarMonthOutlined, permission: 'appointments.read' },
+    { to: '/dashboard/waiting-room', en: 'Waiting room', ar: 'غرفة الانتظار', icon: EventAvailableOutlined, permission: 'appointments.read' },
+    { to: '/dashboard/prescriptions', en: 'Prescriptions', ar: 'الوصفات', icon: MedicationOutlined, permission: 'prescriptions.read' },
+    { to: '/dashboard/refill-queue', en: 'Refill queue', ar: 'طلبات التجديد', icon: PendingActionsOutlined, permission: 'prescriptions.update' },
+    { to: '/dashboard/financial', en: 'Financial overview', ar: 'النظرة المالية', icon: BarChartOutlined, permission: 'audit.read' },
+    { to: '/dashboard/users', en: 'Team', ar: 'الفريق', icon: AdminPanelSettingsOutlined, permission: 'users.read' },
+    { to: '/dashboard/audit-logs', en: 'Activity log', ar: 'سجل النشاط', icon: HistoryOutlined, permission: 'audit.read' },
+    { to: '/dashboard/profile', en: 'My profile', ar: 'ملفي الشخصي', icon: AccountCircleOutlined },
+    { to: '/dashboard/help', en: 'Help', ar: 'المساعدة', icon: HelpOutline },
+];
+
+const roleNames = {
+    admin: ['Administrator', 'مسؤول النظام'],
+    doctor: ['Doctor', 'طبيب'],
+    nurse: ['Nurse', 'ممرض'],
+    receptionist: ['Receptionist', 'موظف استقبال'],
+    patient: ['Patient', 'مريض'],
+};
+
+export function DashboardLayout() {
     const dispatch = useDispatch();
     const navigate = useNavigate();
+    const { pathname } = useLocation();
+    const { t } = useLocale();
+    const { hasPermission, userRole } = usePermissions();
     const user = useSelector(selectCurrentUser);
-    const location = useLocation();
-
-    const [mobileOpen, setMobileOpen] = useState(false);
-    const [userMenuAnchor, setUserMenuAnchor] = useState(null);
-    const [isLogoutOpen, setIsLogoutOpen] = useState(false);
+    const [logoutOpen, setLogoutOpen] = useState(false);
     const [reportOpen, setReportOpen] = useState(false);
+    const drawer = useRef(null);
+    const main = useRef(null);
+    const previous = useRef(pathname);
+    const items = navigation.filter(item => !item.permission || hasPermission(item.permission) ||
+        (item.permission === 'patients.read' && hasPermission('patients.read.demographics')));
+    const current = [...items].reverse().find(item => pathname === item.to || pathname.startsWith(item.to + '/'));
+    const role = roleNames[userRole] ?? ['Demo user', 'مستخدم تجريبي'];
 
-    const { hasPermission, isAdmin, userRole } = usePermissions();
-    const { data: pendingCount = 0 } = usePendingApprovalsCount();
+    useEffect(() => {
+        if (previous.current === pathname) return;
+        previous.current = pathname;
+        if (drawer.current) drawer.current.open = false;
+        main.current?.focus({ preventScroll: true });
+        window.scrollTo(0, 0);
+    }, [pathname]);
 
-    const initials = user?.fullName
-        ? user.fullName.split(' ').map(n => n[0]).slice(0, 2).join('')
-        : '?';
-
-    const roleColors = ROLE_COLORS[userRole] || { bg: '#e0e0e0', color: '#616161' };
-
-    const navItems = useMemo(() => {
-        const items = [{ label: 'Dashboard', path: '/dashboard' }];
-        if (hasPermission('patients.read'))       items.push({ label: 'Patients',       path: '/dashboard/patients' });
-        if (hasPermission('appointments.read'))   items.push({ label: 'Appointments',   path: '/dashboard/appointments' });
-        if (hasPermission('appointments.read'))   items.push({ label: 'Waiting Room',   path: '/dashboard/waiting-room' });
-        if (hasPermission('prescriptions.read'))  items.push({ label: 'Prescriptions',  path: '/dashboard/prescriptions' });
-        if (hasPermission('prescriptions.update')) items.push({ label: 'Refill Queue',   path: '/dashboard/refill-queue' });
-        if (hasPermission('audit.read'))           items.push({ label: 'Financial',      path: '/dashboard/financial' });
-        return items;
-    }, [hasPermission]);
-
-    const isUsersActive = location.pathname.startsWith('/dashboard/users');
-    const isAuditActive = location.pathname.startsWith('/dashboard/audit-logs');
-    const isHelpActive  = location.pathname.startsWith('/dashboard/help');
-
-    const handleLogoutConfirm = () => {
-        setIsLogoutOpen(false);
+    const links = items.map(({ to, en, ar, icon: Icon }) =>
+        <NavLink key={to} end={to === '/dashboard'} to={to}><Icon fontSize="small" aria-hidden="true" />{t(en, ar)}</NavLink>);
+    const signOut = () => {
+        setLogoutOpen(false);
         dispatch(logout());
         navigate('/signin');
     };
 
-    const handleProfileClick = () => {
-        setUserMenuAnchor(null);
-        navigate('/dashboard/profile');
-    };
-
-    const sharedProps = {
-        user,
-        initials,
-        roleColors,
-        userRole,
-        isAdmin,
-        isUsersActive,
-        isAuditActive,
-        isHelpActive,
-        onLogoutClick: () => { setUserMenuAnchor(null); setIsLogoutOpen(true); },
-        onReportOpen: () => setReportOpen(true),
-    };
-
-    return (
-        <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', bgcolor: 'background.default' }}>
-            <DashboardNavbar
-                {...sharedProps}
-                navItems={navItems}
-                currentPath={location.pathname}
-                onDrawerToggle={() => setMobileOpen(o => !o)}
-                userMenuAnchor={userMenuAnchor}
-                onUserMenuOpen={(e) => setUserMenuAnchor(e.currentTarget)}
-                onUserMenuClose={() => setUserMenuAnchor(null)}
-                onProfileClick={handleProfileClick}
-                pendingCount={pendingCount}
-            />
-
-            <DashboardDrawer
-                {...sharedProps}
-                open={mobileOpen}
-                onClose={() => setMobileOpen(false)}
-                navItems={navItems}
-                currentPath={location.pathname}
-            />
-
-            <Container component="main" maxWidth="xl" sx={{ flexGrow: 1, py: { xs: 4, print: 0 }, px: { xs: 2, print: 0 } }}>
-                <Outlet />
-            </Container>
-
-            <Box
-                component="footer"
-                className="no-print"
-                sx={{
-                    py: 3, px: 2, mt: 'auto',
-                    bgcolor: 'background.paper',
-                    borderTop: '1px solid',
-                    borderColor: 'divider',
-                    displayPrint: 'none',
-                }}
-            >
-                <Container maxWidth="sm">
-                    <Typography variant="body2" color="text.secondary" align="center">
-                        {'© '}{new Date().getFullYear()}{' SAKINAH. Al-Shaikh.'}
-                    </Typography>
-                </Container>
-            </Box>
-
-            <ConfirmModal
-                open={isLogoutOpen}
-                title="Logout Confirmation"
-                message="Are you sure you want to log out of your account?"
-                onConfirm={handleLogoutConfirm}
-                onCancel={() => setIsLogoutOpen(false)}
-                confirmText="Logout"
-                severity="error"
-            />
-
-            <ReportIssueModal open={reportOpen} onClose={() => setReportOpen(false)} />
-        </Box>
-    );
-};
+    return <div className="sk-workspace">
+        <a className="sk-skip" href="#workspace-main">{t('Skip to content', 'انتقل إلى المحتوى')}</a>
+        <aside className="sk-sidebar no-print">
+            <Brand />
+            <p className="sk-sidebar-label">{t('WORKSPACE', 'مساحة العمل')}</p>
+            <nav aria-label={t('Workspace navigation', 'التنقّل في مساحة العمل')}>{links}</nav>
+            <button type="button" className="sk-side-action" onClick={() => setReportOpen(true)}>{t('Report a demo issue', 'أبلغ عن مشكلة في النسخة التجريبية')}</button>
+        </aside>
+        <div className="sk-desk">
+            <header className="sk-topbar no-print">
+                <div className="sk-topbar-line">
+                    <span className="sk-desktop-location">{t('Workspace', 'مساحة العمل')} <span aria-hidden="true">/</span> <strong>{current ? t(current.en, current.ar) : t('Overview', 'نظرة عامة')}</strong></span>
+                    <div className="sk-mobile-brand"><Brand compact /></div>
+                    <div className="sk-top-actions">
+                        <span className="sk-session-role" title={user?.fullName || undefined}>{t(...role)}</span>
+                        <LanguageSwitch />
+                        <Button size="small" color="inherit" onClick={() => setLogoutOpen(true)}>{t('Exit demo', 'إنهاء التجربة')}</Button>
+                    </div>
+                </div>
+                <details className="sk-mobile-nav" ref={drawer}>
+                    <summary>{t('Workspace menu', 'قائمة مساحة العمل')}</summary>
+                    <nav aria-label={t('Workspace navigation', 'التنقّل في مساحة العمل')}>{links}</nav>
+                    <button type="button" className="sk-side-action" onClick={() => setReportOpen(true)}>{t('Report a demo issue', 'أبلغ عن مشكلة في النسخة التجريبية')}</button>
+                </details>
+            </header>
+            <main className="sk-desk-content" id="workspace-main" tabIndex={-1} ref={main}>
+                <p className="sk-demo-banner no-print" role="note"><strong>{t('Demo only', 'نسخة تجريبية فقط')}</strong><span>{t('Use fictional data only. Do not enter real patient information.', 'استخدم بيانات افتراضية فقط. لا تُدخل معلومات مرضى حقيقية.')}</span></p>
+                <WorkspaceDates><Outlet /></WorkspaceDates>
+            </main>
+        </div>
+        <ConfirmModal open={logoutOpen} title={t('Exit the demo?', 'هل تريد إنهاء التجربة؟')} message={t('You will return to the demo role picker.', 'ستعود إلى شاشة اختيار الدور التجريبي.')} onConfirm={signOut} onCancel={() => setLogoutOpen(false)} confirmText={t('Exit demo', 'إنهاء التجربة')} />
+        <ReportIssueModal open={reportOpen} onClose={() => setReportOpen(false)} />
+    </div>;
+}

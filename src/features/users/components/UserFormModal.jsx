@@ -1,6 +1,8 @@
+import { roleDescription, roleName } from '../model/displayLabels';
+import { useLocale } from '@/shared/i18n';
 import React, { useEffect } from 'react';
 import PropTypes from 'prop-types';
-import { useForm, Controller } from 'react-hook-form';
+import { useForm, useWatch, Controller } from 'react-hook-form';
 import {
     Dialog,
     DialogTitle,
@@ -26,6 +28,7 @@ import { ROLE_OPTIONS, getRoleDefinition } from '../model/roles';
 import { useCreateUser, useUpdateUser } from '../hooks/useUsers';
 
 const UserFormModal = ({ open, onClose, user = null, onSuccess }) => {
+    const { t } = useLocale();
     const isEditing = !!user;
     const createUser = useCreateUser();
     const updateUser = useUpdateUser();
@@ -34,8 +37,7 @@ const UserFormModal = ({ open, onClose, user = null, onSuccess }) => {
         control,
         handleSubmit,
         reset,
-        watch,
-        formState: { errors, isSubmitting },
+        formState: { errors },
     } = useForm({
         defaultValues: {
             fullName: '',
@@ -50,7 +52,7 @@ const UserFormModal = ({ open, onClose, user = null, onSuccess }) => {
         },
     });
 
-    const selectedRole = watch('role');
+    const selectedRole = useWatch({ control, name: 'role' });
     const roleDefinition = getRoleDefinition(selectedRole);
 
     // Populate form when editing
@@ -125,16 +127,17 @@ const UserFormModal = ({ open, onClose, user = null, onSuccess }) => {
         <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
             <form onSubmit={handleSubmit(onSubmit)}>
                 <DialogTitle>
-                    {isEditing ? 'Edit User' : 'Create New User'}
+                    {isEditing ? t("Edit User", "تعديل مستخدم") : t("Create New User", "إنشاء مستخدم جديد")}
                 </DialogTitle>
 
                 <DialogContent dividers>
                     {error && (
                         <Alert severity="error" sx={{ mb: 2 }}>
-                            {error.message || 'An error occurred'}
+                            {t('Unable to save this sample user.', 'تعذّر حفظ المستخدم التجريبي.')}
                         </Alert>
                     )}
 
+                    <Alert severity="info" sx={{ mb: 2 }}>{t('Use fictional details and a sample password only.', 'استخدم بيانات وهمية وكلمة مرور تجريبية فقط.')}</Alert>
                     <Grid container spacing={2}>
                         {/* Basic Info */}
                         <Grid size={12}>
@@ -142,20 +145,20 @@ const UserFormModal = ({ open, onClose, user = null, onSuccess }) => {
                                 name="fullName"
                                 control={control}
                                 rules={{
-                                    required: 'Full name is required',
+                                    required: t("Full name is required", "الاسم الكامل مطلوب"),
                                     minLength: {
                                         value: 3,
-                                        message: 'Name must be at least 3 characters',
+                                        message: t("Name must be at least 3 characters", "يجب ألّا يقل الاسم عن ٣ أحرف"),
                                     },
                                     maxLength: {
                                         value: 100,
-                                        message: 'Name cannot exceed 100 characters',
+                                        message: t("Name cannot exceed 100 characters", "يجب ألّا يتجاوز الاسم ١٠٠ حرف"),
                                     },
                                 }}
                                 render={({ field }) => (
                                     <TextField
                                         {...field}
-                                        label="Full Name"
+                                        label={t("Full Name", "الاسم الكامل")}
                                         fullWidth
                                         error={!!errors.fullName}
                                         helperText={errors.fullName?.message}
@@ -169,16 +172,16 @@ const UserFormModal = ({ open, onClose, user = null, onSuccess }) => {
                                 name="email"
                                 control={control}
                                 rules={{
-                                    required: 'Email is required',
+                                    required: t("Email is required", "البريد الإلكتروني مطلوب"),
                                     pattern: {
                                         value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                                        message: 'Invalid email format',
+                                        message: t("Invalid email format", "تنسيق البريد الإلكتروني غير صالح"),
                                     },
                                 }}
                                 render={({ field }) => (
                                     <TextField
                                         {...field}
-                                        label="Email"
+                                        label={t("Email", "البريد الإلكتروني")}
                                         type="email"
                                         fullWidth
                                         error={!!errors.email}
@@ -194,27 +197,27 @@ const UserFormModal = ({ open, onClose, user = null, onSuccess }) => {
                                     name="password"
                                     control={control}
                                     rules={{
-                                        required: 'Password is required',
+                                        required: t("Password is required", "كلمة المرور مطلوبة"),
                                         minLength: {
                                             value: 8,
-                                            message: 'Password must be at least 8 characters',
+                                            message: t("Password must be at least 8 characters", "يجب ألّا تقل كلمة المرور عن ٨ أحرف"),
                                         },
                                         validate: {
                                             hasUppercase: (value) =>
                                                 /[A-Z]/.test(value) ||
-                                                'Password must contain an uppercase letter',
+                                                t("Password must contain an uppercase letter", "يجب أن تتضمن كلمة المرور حرفًا لاتينيًا كبيرًا"),
                                             hasLowercase: (value) =>
                                                 /[a-z]/.test(value) ||
-                                                'Password must contain a lowercase letter',
+                                                t("Password must contain a lowercase letter", "يجب أن تتضمن كلمة المرور حرفًا لاتينيًا صغيرًا"),
                                             hasNumber: (value) =>
                                                 /[0-9]/.test(value) ||
-                                                'Password must contain a number',
+                                                t("Password must contain a number", "يجب أن تتضمن كلمة المرور رقمًا"),
                                         },
                                     }}
                                     render={({ field }) => (
                                         <TextField
                                             {...field}
-                                            label="Password"
+                                            label={t("Password", "كلمة المرور")}
                                             type="password"
                                             fullWidth
                                             error={!!errors.password}
@@ -229,17 +232,17 @@ const UserFormModal = ({ open, onClose, user = null, onSuccess }) => {
                             <Controller
                                 name="role"
                                 control={control}
-                                rules={{ required: 'Role is required' }}
+                                rules={{ required: t("Role is required", "الدور مطلوب") }}
                                 render={({ field }) => (
                                     <FormControl fullWidth error={!!errors.role}>
-                                        <InputLabel>Role</InputLabel>
-                                        <Select {...field} label="Role">
+                                        <InputLabel>{t("Role", "الدور")}</InputLabel>
+                                        <Select {...field} label={t("Role", "الدور")}>
                                             {ROLE_OPTIONS.map((option) => (
                                                 <MenuItem
                                                     key={option.value}
                                                     value={option.value}
                                                 >
-                                                    {option.label}
+                                                    {roleName(option.value, t)}
                                                 </MenuItem>
                                             ))}
                                         </Select>
@@ -267,10 +270,10 @@ const UserFormModal = ({ open, onClose, user = null, onSuccess }) => {
                                         variant="caption"
                                         color="text.secondary"
                                     >
-                                        Role Description
+                                        {t("Role Description", "وصف الدور")}
                                     </Typography>
                                     <Typography variant="body2">
-                                        {roleDefinition.description}
+                                        {roleDescription(selectedRole, roleDefinition.description, t)}
                                     </Typography>
                                 </Box>
                             </Grid>
@@ -279,7 +282,7 @@ const UserFormModal = ({ open, onClose, user = null, onSuccess }) => {
                         <Grid size={12}>
                             <Divider sx={{ my: 1 }}>
                                 <Typography variant="caption" color="text.secondary">
-                                    Profile Information
+                                    {t("Profile Information", "معلومات الملف الشخصي")}
                                 </Typography>
                             </Divider>
                         </Grid>
@@ -292,13 +295,13 @@ const UserFormModal = ({ open, onClose, user = null, onSuccess }) => {
                                 rules={{
                                     maxLength: {
                                         value: 20,
-                                        message: 'Title cannot exceed 20 characters',
+                                        message: t("Title cannot exceed 20 characters", "يجب ألّا يتجاوز المسمى ٢٠ حرفًا"),
                                     },
                                 }}
                                 render={({ field }) => (
                                     <TextField
                                         {...field}
-                                        label="Title (e.g., MD, RN)"
+                                        label={t("Title (e.g., MD, RN)", "المسمى المهني (مثل MD أو RN)")}
                                         fullWidth
                                         error={!!errors.title}
                                         helperText={errors.title?.message}
@@ -315,13 +318,13 @@ const UserFormModal = ({ open, onClose, user = null, onSuccess }) => {
                                     maxLength: {
                                         value: 100,
                                         message:
-                                            'Specialization cannot exceed 100 characters',
+                                            t("Specialization cannot exceed 100 characters", "يجب ألّا يتجاوز التخصص ١٠٠ حرف"),
                                     },
                                 }}
                                 render={({ field }) => (
                                     <TextField
                                         {...field}
-                                        label="Specialization"
+                                        label={t("Specialization", "التخصص")}
                                         fullWidth
                                         error={!!errors.specialization}
                                         helperText={errors.specialization?.message}
@@ -338,13 +341,13 @@ const UserFormModal = ({ open, onClose, user = null, onSuccess }) => {
                                     maxLength: {
                                         value: 50,
                                         message:
-                                            'License number cannot exceed 50 characters',
+                                            t("License number cannot exceed 50 characters", "يجب ألّا يتجاوز رقم الترخيص ٥٠ حرفًا"),
                                     },
                                 }}
                                 render={({ field }) => (
                                     <TextField
                                         {...field}
-                                        label="License Number"
+                                        label={t("License Number", "رقم الترخيص")}
                                         fullWidth
                                         error={!!errors.licenseNumber}
                                         helperText={errors.licenseNumber?.message}
@@ -359,18 +362,18 @@ const UserFormModal = ({ open, onClose, user = null, onSuccess }) => {
                                 control={control}
                                 rules={{
                                     pattern: {
-                                        value: /^[\d\s\-\+\(\)]*$/,
-                                        message: 'Invalid phone number format',
+                                        value: /^[\d\s\-+()]*$/,
+                                        message: t("Invalid phone number format", "تنسيق رقم الهاتف غير صالح"),
                                     },
                                     maxLength: {
                                         value: 20,
-                                        message: 'Phone number too long',
+                                        message: t("Phone number too long", "رقم الهاتف أطول من المسموح"),
                                     },
                                 }}
                                 render={({ field }) => (
                                     <TextField
                                         {...field}
-                                        label="Phone"
+                                        label={t("Phone", "الهاتف")}
                                         fullWidth
                                         error={!!errors.phone}
                                         helperText={errors.phone?.message}
@@ -394,7 +397,7 @@ const UserFormModal = ({ open, onClose, user = null, onSuccess }) => {
                                                     }
                                                 />
                                             }
-                                            label="Active Account"
+                                            label={t("Active Account", "حساب نشط")}
                                         />
                                     )}
                                 />
@@ -405,7 +408,7 @@ const UserFormModal = ({ open, onClose, user = null, onSuccess }) => {
 
                 <DialogActions>
                     <Button onClick={onClose} disabled={isLoading}>
-                        Cancel
+                        {t("Cancel", "إلغاء")}
                     </Button>
                     <Button
                         type="submit"
@@ -415,7 +418,7 @@ const UserFormModal = ({ open, onClose, user = null, onSuccess }) => {
                             isLoading ? <CircularProgress size={20} /> : null
                         }
                     >
-                        {isEditing ? 'Save Changes' : 'Create User'}
+                        {isEditing ? t("Save Changes", "حفظ التغييرات") : t("Create User", "إنشاء مستخدم")}
                     </Button>
                 </DialogActions>
             </form>

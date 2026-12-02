@@ -1,0 +1,39 @@
+.sk-workspace { display:grid; grid-template-columns:225px minmax(0,1fr); min-height:100vh; }
+.sk-sidebar { align-self:start; min-height:100dvh; position:sticky; top:0; background:#fcfdf7; border-inline-end:1px solid #dce4d8; display:flex; flex-direction:column; padding:22px 13px; }
+.sk-sidebar>.sk-brand { margin-inline-start:7px; }
+.sk-sidebar-label { color:#526657; font-size:.68rem; font-weight:800; margin:26px 10px 7px; letter-spacing:.04em; }
+[dir=rtl] .sk-sidebar-label { letter-spacing:0; }
+.sk-sidebar nav,.sk-mobile-nav nav { display:grid; gap:3px; }
+.sk-sidebar nav a,.sk-mobile-nav nav a { display:flex; align-items:center; gap:9px; min-height:40px; color:#3b5246; padding:7px 10px; border-radius:8px; font-weight:650; font-size:.87rem; }
+.sk-sidebar nav a:hover,.sk-mobile-nav nav a:hover { background:#edf3e8; }
+.sk-sidebar nav a[aria-current=page],.sk-mobile-nav nav a[aria-current=page] { background:#deebdf; color:#20493f; font-weight:780; }
+.sk-side-action { color:#416753; background:none; border:0; border-top:1px solid #dce4d8; font-size:.82rem; text-align:start; margin-top:14px; padding:12px 8px 4px; cursor:pointer; }
+.sk-desk { min-width:0; }
+.sk-topbar { border-bottom:1px solid #dce4d8; background:#fcfdf7; padding-inline:clamp(14px,3vw,36px); }
+.sk-topbar-line { min-height:70px; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.sk-desktop-location { font-size:.9rem; color:#53665d; }
+.sk-desktop-location>span { margin-inline:7px; color:#748e7d; }
+.sk-top-actions { display:flex; align-items:center; gap:10px; }
+.sk-session-role { font-size:.75rem; font-weight:750; border:1px solid #cddcce; border-radius:5px; padding:5px 8px; }
+.sk-desk-content { max-width:1550px; margin-inline:auto; padding:23px clamp(14px,3vw,36px) 48px; }
+.sk-desk-content:focus { outline:none; }
+.sk-demo-banner { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 10px; font-size:.86rem; color:#594414; margin:0 0 24px; padding:10px 13px; border:1px solid #e8ddb9; background:#fff9e8; border-radius:8px; }
+.sk-mobile-nav,.sk-mobile-brand { display:none; }
+@media(max-width:900px) {
+ .sk-workspace { grid-template-columns:minmax(0,1fr); }
+ .sk-sidebar,.sk-desktop-location { display:none; }
+ .sk-mobile-nav,.sk-mobile-brand { display:block; }
+ .sk-mobile-nav { border-top:1px solid #dce4d8; padding-block:8px; }
+ .sk-mobile-nav summary { cursor:pointer; font-weight:720; color:#365846; padding:4px; }
+ .sk-mobile-nav nav { grid-template-columns:repeat(2,minmax(0,1fr)); padding-block:9px; }
+}
+@media(max-width:485px) {
+ .sk-top-actions { gap:4px; }
+ .sk-session-role { display:none; }
+ .sk-top-actions .MuiButton-root { padding-inline:3px; }
+ .sk-topbar-line { min-height:62px; }
+}
+@media print {
+ .sk-workspace { display:block; min-height:0; }
+ .sk-desk-content { padding:0; }
+}

@@ -2,30 +2,30 @@ import { createTheme } from '@mui/material/styles';
 
 export const tokens = {
   primary: {
-    main: '#2D9596',
-    light: '#4DB6AC',
-    dark: '#0d4a4b',
+    main: '#356854',
+    light: '#63947b',
+    dark: '#20493f',
     contrastText: '#ffffff',
   },
   secondary: {
-    main: '#4caf50',
-    light: '#6fbf73',
-    dark: '#357a38',
+    main: '#887044',
+    light: '#ac925b',
+    dark: '#6d5631',
     contrastText: '#ffffff',
   },
   background: {
-    default: '#f4f6f8',
+    default: '#f6f7f0',
     paper: '#ffffff',
   },
   text: {
-    primary: '#172B4D',
-    secondary: '#6B778C',
+    primary: '#20352c',
+    secondary: '#53665d',
   },
   status: {
-    success: '#36B37E',
-    warning: '#FFAB00',
-    error: '#FF5630',
-    info: '#0065FF',
+    success: '#287452',
+    warning: '#91630d',
+    error: '#a6383a',
+    info: '#2b5c8a',
   },
   dark: {
     primary: { main: '#4ecdc4', light: '#80cbc4', dark: '#00897b', contrastText: '#001a1a' },
@@ -37,23 +37,26 @@ export const tokens = {
 const sharedOverrides = {
   typography: {
     fontFamily: '"Inter", "Roboto", "Helvetica", "Arial", sans-serif',
-    h1: { fontSize: '2.5rem', fontWeight: 600 },
-    h2: { fontSize: '2rem', fontWeight: 600 },
-    h3: { fontSize: '1.75rem', fontWeight: 600 },
+    h1: { fontSize: '2.5rem', fontWeight: 700 },
+    h2: { fontSize: '2rem', fontWeight: 700 },
+    h3: { fontSize: '1.75rem', fontWeight: 700 },
     h4: { fontSize: '1.5rem', fontWeight: 500 },
     h5: { fontSize: '1.25rem', fontWeight: 500 },
     h6: { fontSize: '1rem', fontWeight: 500 },
     body1: { fontSize: '1rem', lineHeight: 1.5 },
     body2: { fontSize: '0.875rem', lineHeight: 1.43 },
   },
-  shape: { borderRadius: 8 },
+  shape: { borderRadius: 12 },
 };
 
-export const createAppTheme = (mode = 'light') =>
+export const createAppTheme = (mode = 'light', direction = 'ltr') =>
   createTheme({
     ...sharedOverrides,
+    direction,
+    typography: { ...sharedOverrides.typography, fontFamily: direction === 'rtl' ? 'Tahoma, Arial, sans-serif' : sharedOverrides.typography.fontFamily },
     palette: {
       mode,
+      divider: '#dce4da',
       primary: mode === 'dark' ? tokens.dark.primary : tokens.primary,
       secondary: tokens.secondary,
       background: mode === 'dark' ? tokens.dark.background : tokens.background,
@@ -69,7 +72,7 @@ export const createAppTheme = (mode = 'light') =>
     components: {
       MuiButton: {
         styleOverrides: {
-          root: { textTransform: 'none', fontWeight: 600, borderRadius: '8px' },
+          root: { textTransform: 'none', fontWeight: 700, borderRadius: '8px' },
         },
       },
       MuiPaper: {
@@ -77,7 +80,7 @@ export const createAppTheme = (mode = 'light') =>
           root: {
             boxShadow: mode === 'dark'
               ? '0px 2px 8px rgba(0, 0, 0, 0.4)'
-              : '0px 2px 4px rgba(0, 0, 0, 0.05)',
+              : '0px 3px 18px rgba(32, 73, 63, 0.055)',
             ...(mode === 'dark' && {
               backgroundImage: 'none',
               border: '1px solid rgba(78, 205, 196, 0.08)',

@@ -1,3 +1,4 @@
+import { useLocale } from '@/shared/i18n';
 import React, { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import {
@@ -17,20 +18,21 @@ import PhoneIcon from '@mui/icons-material/Phone';
 import SmsIcon from '@mui/icons-material/Sms';
 import EventNoteIcon from '@mui/icons-material/EventNote';
 import AddCommentIcon from '@mui/icons-material/AddComment';
-import { format } from 'date-fns';
+import { patientDate } from '../data/patientLocale';
 import { v4 as uuidv4 } from 'uuid';
 import { useUpdatePatient } from '../api/usePatients';
 import { showToast } from '../../../shared/ui/uiSlice';
 import { selectCurrentUser } from '../../auth/store/authSlice';
 
 const TYPE_CONFIG = {
-    note:     { label: 'Note',       icon: <NoteIcon fontSize="small" />,       color: 'default'  },
-    call:     { label: 'Call',       icon: <PhoneIcon fontSize="small" />,      color: 'success'  },
-    sms:      { label: 'SMS',        icon: <SmsIcon fontSize="small" />,        color: 'info'     },
-    reminder: { label: 'Reminder',   icon: <EventNoteIcon fontSize="small" />,  color: 'warning'  },
+    note:     { label: 'Note', ar: 'ملاحظة',       icon: <NoteIcon fontSize="small" />,       color: 'default'  },
+    call:     { label: 'Call', ar: 'مكالمة',       icon: <PhoneIcon fontSize="small" />,      color: 'success'  },
+    sms:      { label: 'SMS', ar: 'رسالة نصية',        icon: <SmsIcon fontSize="small" />,        color: 'info'     },
+    reminder: { label: 'Reminder', ar: 'تذكير',   icon: <EventNoteIcon fontSize="small" />,  color: 'warning'  },
 };
 
 const TimelineItem = ({ entry }) => {
+    const { t, locale } = useLocale();
     const cfg = TYPE_CONFIG[entry.type] ?? TYPE_CONFIG.note;
     return (
         <Box sx={{ display: 'flex', gap: 2, mb: 2 }}>
@@ -51,14 +53,14 @@ const TimelineItem = ({ entry }) => {
             <Box sx={{ pb: 2, flexGrow: 1 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5, flexWrap: 'wrap' }}>
                     <Chip
-                        label={cfg.label}
+                        label={t(cfg.label, cfg.ar)}
                         size="small"
                         color={cfg.color === 'default' ? undefined : cfg.color}
                         variant="outlined"
                         sx={{ fontSize: '0.65rem', height: 20 }}
                     />
                     <Typography variant="caption" color="text.secondary">
-                        {entry.addedByName ?? 'Staff'} · {entry.timestamp ? format(new Date(entry.timestamp), 'MMM d, yyyy · h:mm a') : ''}
+                        {entry.addedByName ?? t("Staff", "الموظفون")} · {entry.timestamp ? patientDate(entry.timestamp, locale, { dateStyle: 'medium', timeStyle: 'short' }) : ''}
                     </Typography>
                 </Box>
                 <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap' }}>{entry.content}</Typography>
@@ -68,6 +70,7 @@ const TimelineItem = ({ entry }) => {
 };
 
 export const PatientCommunicationTab = ({ patientId, patient }) => {
+    const { t } = useLocale();
     const dispatch = useDispatch();
     const currentUser = useSelector(selectCurrentUser);
     const updateMutation = useUpdatePatient();
@@ -80,7 +83,7 @@ export const PatientCommunicationTab = ({ patientId, patient }) => {
     const handleSave = async () => {
         const trimmed = content.trim();
         if (!trimmed) {
-            dispatch(showToast({ message: 'Please enter a message', severity: 'warning' }));
+            dispatch(showToast({ message: t("Please enter a message", "أدخل رسالة"), severity: 'warning' }));
             return;
         }
 
@@ -98,10 +101,10 @@ export const PatientCommunicationTab = ({ patientId, patient }) => {
                 id: patientId,
                 updates: { communications: [newEntry, ...communications] },
             });
-            dispatch(showToast({ message: 'Communication logged', severity: 'success' }));
+            dispatch(showToast({ message: t("Communication logged", "تم تسجيل التواصل"), severity: 'success' }));
             setContent('');
         } catch {
-            dispatch(showToast({ message: 'Failed to save communication', severity: 'error' }));
+            dispatch(showToast({ message: t("Failed to save communication", "تعذّر حفظ سجل التواصل"), severity: 'error' }));
         }
     };
 
@@ -114,7 +117,7 @@ export const PatientCommunicationTab = ({ patientId, patient }) => {
             >
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
                     <AddCommentIcon color="primary" fontSize="small" />
-                    <Typography variant="subtitle1" fontWeight="bold">Log Communication</Typography>
+                    <Typography variant="subtitle1" fontWeight="bold">{t("Log Communication", "تسجيل التواصل")}</Typography>
                 </Box>
                 <ToggleButtonGroup
                     size="small"
@@ -126,7 +129,7 @@ export const PatientCommunicationTab = ({ patientId, patient }) => {
                     {Object.entries(TYPE_CONFIG).map(([key, cfg]) => (
                         <ToggleButton key={key} value={key} sx={{ px: 2, gap: 0.5, fontSize: '0.75rem' }}>
                             {cfg.icon}
-                            {cfg.label}
+                            {t(cfg.label, cfg.ar)}
                         </ToggleButton>
                     ))}
                 </ToggleButtonGroup>
@@ -135,7 +138,7 @@ export const PatientCommunicationTab = ({ patientId, patient }) => {
                     minRows={2}
                     maxRows={5}
                     fullWidth
-                    placeholder="Add a note, call summary, SMS sent, or appointment reminder…"
+                    placeholder={t("Add a note, call summary, SMS sent, or appointment reminder…", "أضف ملاحظة أو ملخص مكالمة أو رسالة نصية أو تذكيرًا بموعد…")}
                     value={content}
                     onChange={e => setContent(e.target.value)}
                     size="small"
@@ -147,19 +150,19 @@ export const PatientCommunicationTab = ({ patientId, patient }) => {
                     onClick={handleSave}
                     disabled={updateMutation.isPending || !content.trim()}
                 >
-                    {updateMutation.isPending ? 'Saving…' : 'Save'}
+                    {updateMutation.isPending ? t("Saving…", "جارٍ الحفظ…") : t("Save", "حفظ")}
                 </Button>
             </Paper>
 
             <Divider sx={{ mb: 2 }}>
                 <Typography variant="caption" color="text.secondary" fontWeight="bold">
-                    TIMELINE — {communications.length} {communications.length === 1 ? 'entry' : 'entries'}
+                    {t("TIMELINE —", "السجل الزمني —")} {communications.length} {communications.length === 1 ? t("entry", "سجل") : t("entries", "سجلات")}
                 </Typography>
             </Divider>
 
             {communications.length === 0 ? (
                 <Alert severity="info">
-                    No communication logs yet. Use the form above to record notes, calls, or messages.
+                    {t("No communication logs yet. Use the form above to record notes, calls, or messages.", "لا توجد سجلات تواصل بعد. استخدم النموذج أعلاه لتسجيل الملاحظات أو المكالمات أو الرسائل.")}
                 </Alert>
             ) : (
                 <Box>

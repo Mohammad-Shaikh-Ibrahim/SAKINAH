@@ -1,3 +1,5 @@
+import { prescriptionDate, prescriptionValue } from './prescriptionLocale';
+import { useLocale } from '@/shared/i18n';
 import React, { useRef } from 'react';
 import { Dialog, DialogContent, DialogActions, Button, Box, Typography, Grid, Chip, IconButton } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
@@ -8,6 +10,7 @@ import { ModalContentWrapper, FormGrid, FormFieldWrapper } from '../../../shared
 import { InfoGrid, InfoItem, DetailLabel, DetailValue, StatusBadge, SectionHeader } from '../../../shared/ui/DetailsLayout';
 
 export const PrescriptionDetailsModal = ({ open, onClose, prescription, patient }) => {
+    const { t, locale } = useLocale();
     const componentRef = useRef();
 
     if (!prescription) return null;
@@ -20,47 +23,60 @@ export const PrescriptionDetailsModal = ({ open, onClose, prescription, patient 
                 </IconButton>
 
                 <Box sx={{ p: 3, bgcolor: 'action.hover', borderBottom: '1px solid', borderColor: 'divider' }}>
-                    <Typography variant="h5" fontWeight="bold" gutterBottom>Prescription Details</Typography>
+                    <Typography variant="h5" gutterBottom sx={{
+                        fontWeight: "bold"
+                    }}>{t("Prescription Details","تفاصيل الوصفة")}</Typography>
                     <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
-                        <StatusBadge label={prescription.status} color={prescription.status === 'active' ? 'success' : 'default'} />
-                        <Typography variant="caption" color="text.secondary">ID: {prescription.id}</Typography>
+                        <StatusBadge label={prescriptionValue(t, prescription.status)} color={prescription.status === 'active' ? 'success' : 'default'} />
+                        <Typography variant="caption" sx={{
+                            color: "text.secondary"
+                        }}>{t("ID:","المعرّف:")} {prescription.id}</Typography>
                     </Box>
                 </Box>
 
                 <Box sx={{ p: 3 }}>
                     <InfoGrid>
                         <InfoItem>
-                            <DetailLabel>Patient</DetailLabel>
-                            <DetailValue fontWeight="bold">{prescription.patientName || (patient ? `${patient.firstName} ${patient.lastName}` : 'Unknown')}</DetailValue>
+                            <DetailLabel>{t("Patient","المريض")}</DetailLabel>
+                            <DetailValue fontWeight="bold">{prescription.patientName || (patient ? `${patient.firstName} ${patient.lastName}` : t("Unknown","غير معروف"))}</DetailValue>
                         </InfoItem>
                         <InfoItem>
-                            <DetailLabel>Date</DetailLabel>
-                            <DetailValue>{prescription.prescriptionDate}</DetailValue>
+                            <DetailLabel>{t("Date","التاريخ")}</DetailLabel>
+                            <DetailValue>{prescriptionDate(locale, prescription.prescriptionDate)}</DetailValue>
                         </InfoItem>
 
                         <InfoItem fullWidth>
-                            <DetailLabel>Diagnosis / Indication</DetailLabel>
+                            <DetailLabel>{t("Diagnosis / Indication","التشخيص أو دواعي الاستخدام")}</DetailLabel>
                             <DetailValue>{prescription.diagnosis}</DetailValue>
                         </InfoItem>
 
                         <InfoItem fullWidth>
                             <SectionHeader>
-                                <Typography variant="caption" fontWeight="bold" color="text.secondary">MEDICATIONS</Typography>
+                                <Typography
+                                    variant="caption"
+                                    sx={{
+                                        fontWeight: "bold",
+                                        color: "text.secondary"
+                                    }}>{t("MEDICATIONS","الأدوية")}</Typography>
                             </SectionHeader>
                         </InfoItem>
 
                         {prescription.medications.map((med, idx) => (
                             <InfoItem fullWidth key={med.id || idx} sx={{ mb: 2, p: 2, bgcolor: 'action.hover', borderRadius: 2 }}>
                                 <Grid container spacing={2}>
-                                    <Grid item xs={12} sm={6}>
-                                        <Typography variant="subtitle1" fontWeight="bold" color="primary">{med.medicationName}</Typography>
-                                        <Typography variant="caption" display="block">{med.genericName} | {med.dosage} | {med.form}</Typography>
+                                    <Grid size={{ xs: 12, sm: 6 }}>
+                                        <Typography variant="subtitle1" color="primary" sx={{
+                                            fontWeight: "bold"
+                                        }}>{med.medicationName}</Typography>
+                                        <Typography variant="caption" sx={{
+                                            display: "block"
+                                        }}>{med.genericName} | {med.dosage} | {med.form}</Typography>
                                     </Grid>
-                                    <Grid item xs={12} sm={6} sx={{ textAlign: 'right' }}>
-                                        <Typography variant="body2"><strong>Qty:</strong> {med.quantity} • <strong>Refills:</strong> {med.refills}</Typography>
+                                    <Grid size={{ xs: 12, sm: 6 }} sx={{ textAlign: 'end' }}>
+                                        <Typography variant="body2"><strong>{t("Qty:","الكمية:")}</strong> {med.quantity} • <strong>{t("Refills:","مرات إعادة الصرف:")}</strong> {med.refills}</Typography>
                                     </Grid>
-                                    <Grid item xs={12}>
-                                        <Typography variant="body2" sx={{ fontStyle: 'italic', color: 'text.secondary' }}>Sig: {med.instructions}</Typography>
+                                    <Grid size={12}>
+                                        <Typography variant="body2" sx={{ fontStyle: 'italic', color: 'text.secondary' }}>{t("Sig:","التعليمات:")} {med.instructions}</Typography>
                                     </Grid>
                                 </Grid>
                             </InfoItem>
@@ -81,13 +97,11 @@ export const PrescriptionDetailsModal = ({ open, onClose, prescription, patient 
                 </div>
             </DialogContent>
             <DialogActions sx={{ p: 2, borderTop: '1px solid #eee' }}>
-                <Button onClick={onClose} color="inherit">Close</Button>
+                <Button onClick={onClose} color="inherit">{t("Close","إغلاق")}</Button>
 
                 <ReactToPrint
                     trigger={() => (
-                        <Button variant="contained" startIcon={<PrintIcon />} sx={{ bgcolor: '#2D9596' }}>
-                            Print Prescription
-                        </Button>
+                        <Button variant="contained" startIcon={<PrintIcon />} sx={{ bgcolor: '#2D9596' }}>{t("Print Prescription","طباعة الوصفة")} </Button>
                     )}
                     content={() => componentRef.current}
                 />

@@ -1,3 +1,4 @@
+import { useLocale } from '@/shared/i18n';
 import React from 'react';
 import PropTypes from 'prop-types';
 import { Chip, Box } from '@mui/material';
@@ -8,6 +9,7 @@ import {
     Person as PersonIcon,
 } from '@mui/icons-material';
 import { ROLE_COLORS } from '../model/roles';
+import { roleName } from '../model/displayLabels';
 
 const roleIcons = {
     admin: ShieldIcon,
@@ -16,17 +18,11 @@ const roleIcons = {
     receptionist: PersonIcon,
 };
 
-const roleLabels = {
-    admin: 'Administrator',
-    doctor: 'Doctor',
-    nurse: 'Nurse',
-    receptionist: 'Receptionist',
-};
-
 const RoleBadge = ({ role, size = 'medium', showIcon = true }) => {
+    const { t } = useLocale();
     const colors = ROLE_COLORS[role] || { bg: '#e0e0e0', color: '#616161' };
     const Icon = roleIcons[role] || PersonIcon;
-    const label = roleLabels[role] || role;
+    const label = roleName(role, t);
 
     return (
         <Chip
@@ -57,6 +53,7 @@ export default RoleBadge;
  * Compact role indicator for tables
  */
 export const RoleIndicator = ({ role }) => {
+    const { t } = useLocale();
     const colors = ROLE_COLORS[role] || { bg: '#e0e0e0', color: '#616161' };
 
     return (
@@ -75,7 +72,7 @@ export const RoleIndicator = ({ role }) => {
                 textTransform: 'capitalize',
             }}
         >
-            {role}
+            {roleName(role, t)}
         </Box>
     );
 };
@@ -88,9 +85,10 @@ RoleIndicator.propTypes = {
  * Status badge for active/inactive users
  */
 export const StatusBadge = ({ isActive, size = 'small' }) => {
+    const { t } = useLocale();
     return (
         <Chip
-            label={isActive ? 'Active' : 'Inactive'}
+            label={isActive ? t("Active", "نشط") : t("Inactive", "غير نشط")}
             size={size}
             sx={{
                 backgroundColor: isActive ? '#e8f5e9' : '#ffebee',

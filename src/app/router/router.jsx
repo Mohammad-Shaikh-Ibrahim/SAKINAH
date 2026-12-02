@@ -1,11 +1,12 @@
-import React, { Suspense, lazy } from 'react';
+import { Suspense, lazy } from 'react';
+import { useLocale } from '@/shared/i18n';
 import { createBrowserRouter } from 'react-router-dom';
-import { DashboardLayout } from '../layouts/DashboardLayout';
 import { ProtectedRoute } from './ProtectedRoute';
 import { Box, CircularProgress } from '@mui/material';
 import { ErrorPage } from '../pages/ErrorPage';
 
 // Lazy Load Pages
+const DashboardLayout = lazy(() => import('../layouts/DashboardLayout').then(module => ({ default: module.DashboardLayout })));
 const LandingPage = lazy(() => import('../../features/landing/pages/LandingPage').then(module => ({ default: module.LandingPage })));
 const SignInPage = lazy(() => import('../../features/auth/pages/SignInPage').then(module => ({ default: module.SignInPage })));
 const SignUpPage = lazy(() => import('../../features/auth/pages/SignUpPage').then(module => ({ default: module.SignUpPage })));
@@ -32,11 +33,12 @@ const AccessDeniedPage = lazy(() => import('../../features/users/pages/AccessDen
 // Help
 const HelpPage = lazy(() => import('../../features/help/pages/HelpPage').then(module => ({ default: module.HelpPage })));
 
-const Loading = () => (
-    <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}>
-        <CircularProgress />
-    </Box>
-);
+const Loading = () => {
+    const { t } = useLocale();
+    return <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}>
+        <CircularProgress aria-label={t('Loading page', 'جارٍ تحميل الصفحة')} />
+    </Box>;
+};
 
 export const router = createBrowserRouter([
     {
@@ -79,7 +81,7 @@ export const router = createBrowserRouter([
                 path: 'dashboard',
                 element: (
                     <ProtectedRoute>
-                        <DashboardLayout />
+                        <Suspense fallback={<Loading />}><DashboardLayout /></Suspense>
                     </ProtectedRoute>
                 ),
                 children: [

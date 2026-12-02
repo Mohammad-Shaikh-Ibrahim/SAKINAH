@@ -1,46 +1,50 @@
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import { fileURLToPath, URL } from "node:url";
+import { copyFile, mkdir } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { fileURLToPath, URL } from 'node:url';
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
+import { pagesRoutes } from './scripts/pages-routes.mjs';
+
+// Pages has no rewrite rules. Known routes get real HTML entry points; the
+// custom 404 entry boots the same SPA for routes containing record IDs.
+function githubPagesEntries() {
+    return {
+        name: 'sakinah:github-pages-entries',
+        apply: 'build',
+        async writeBundle({ dir }) {
+            if (!dir) throw new Error('SAKINAH needs a directory build.');
+            const app = resolve(dir, 'index.html');
+            await Promise.all([
+                copyFile(app, resolve(dir, '404.html')),
+                ...pagesRoutes.map(async (route) => {
+                    const folder = resolve(dir, route);
+                    await mkdir(folder, { recursive: true });
+                    await copyFile(app, resolve(folder, 'index.html'));
+                }),
+            ]);
+        },
+    };
+}
 
 export default defineConfig({
-  plugins: [react()],
-  base: "/SAKINAH/",
-
-  resolve: {
-    alias: {
-      "@": fileURLToPath(new URL("./src", import.meta.url)),
-    },
-  },
-
-  build: {
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          // Core React runtime — always needed, never changes
-          "vendor-react": ["react", "react-dom"],
-          // Routing
-          "vendor-router": ["react-router-dom"],
-          // State management
-          "vendor-state": ["@reduxjs/toolkit", "react-redux", "@tanstack/react-query"],
-          // MUI core + icons (largest single chunk without splitting)
-          "vendor-mui": [
-            "@mui/material",
-            "@mui/icons-material",
-            "@emotion/react",
-            "@emotion/styled",
-          ],
-          // MUI extended — less frequently loaded
-          "vendor-mui-x": ["@mui/x-charts", "@mui/x-date-pickers", "@mui/lab"],
-          // Calendar — only loaded on the appointments page
-          "vendor-calendar": ["react-big-calendar"],
-          // Forms
-          "vendor-forms": ["react-hook-form", "@hookform/resolvers", "yup"],
-          // Utilities
-          "vendor-utils": ["date-fns", "uuid", "axios"],
+    base: '/SAKINAH/',
+    plugins: [react(), githubPagesEntries()],
+    build: {
+        rolldownOptions: {
+            output: {
+                codeSplitting: {
+                    groups: [
+                        // All routes use React. Keep its stable runtime cache
+                        // separate without preloading route-only UI vendors.
+                        { name: 'react-runtime', test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
+                    ],
+                },
+            },
         },
-      },
     },
-    // Warn on chunks >600kb (down from Vite default 500kb to allow MUI room)
-    chunkSizeWarningLimit: 600,
-  },
+    resolve: {
+        alias: {
+            '@': fileURLToPath(new URL('./src', import.meta.url)),
+        },
+    },
 });

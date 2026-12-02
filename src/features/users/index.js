@@ -10,7 +10,7 @@ export { usePermissions } from './hooks/usePermissions';
 export { useAuditLogs } from './hooks/useAuditLogs';
 
 // Components
-export { default as PermissionGuard, withPermission, RoleGuard } from './components/PermissionGuard';
+export { default as PermissionGuard, RoleGuard } from './components/PermissionGuard';
 export { default as PatientAccessManagement } from './components/PatientAccessManagement';
 export { default as RoleBadge } from './components/RoleBadge';
 

@@ -1,3 +1,5 @@
+import { Helmet } from 'react-helmet-async';
+import { useLocale } from '@/shared/i18n';
 import React, { useState } from 'react';
 import { useParams, Link as RouterLink, useNavigate } from 'react-router-dom';
 import {
@@ -22,10 +24,8 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import ArticleIcon from '@mui/icons-material/Article';
-import { useSelector } from 'react-redux';
 import { usePatient, useDeletePatient } from '../api/usePatients';
-import { Helmet } from 'react-helmet-async';
-import { formatDate } from '../../../shared/utils/dateUtils';
+import { patientDate, patientValue } from '../data/patientLocale';
 import { ConfirmModal } from '../../../shared/ui/ConfirmModal';
 import { PrescriptionsListPage } from '../../prescriptions';
 import { PatientDocumentsTab } from '../components/PatientDocumentsTab';
@@ -35,7 +35,6 @@ import { PatientCommunicationTab } from '../components/PatientCommunicationTab';
 import { PatientClinicalNotesTab } from '../components/PatientClinicalNotesTab';
 import { HajjLetterDialog } from '../components/HajjLetterDialog';
 import { PatientLabResultsTab } from '../components/PatientLabResultsTab';
-import { selectCurrentUser } from '../../auth/store/authSlice';
 
 function TabPanel(props) {
     const { children, value, index, ...other } = props;
@@ -44,12 +43,12 @@ function TabPanel(props) {
         <div
             role="tabpanel"
             hidden={value !== index}
-            id={`simple-tabpanel-${index}`}
-            aria-labelledby={`simple-tab-${index}`}
+            id={`patient-tabpanel-${index}`}
+            aria-labelledby={`patient-tab-${index}`}
             {...other}
         >
             {value === index && (
-                <Box sx={{ p: 3 }}>
+                <Box sx={{ p: { xs: 1.5, sm: 3 } }}>
                     {children}
                 </Box>
             )}
@@ -58,11 +57,11 @@ function TabPanel(props) {
 }
 
 export const PatientDetailsPage = () => {
+    const { t, locale, isRTL } = useLocale();
     const { id } = useParams();
     const navigate = useNavigate();
-    const [tabValue, setTabValue] = useState(0);
+    const [tabValue, setTabValue] = useState('overview');
     const { isAdmin, isDoctor, hasPermission } = usePermissions();
-    const currentUser = useSelector(selectCurrentUser);
     const [letterMenuAnchor, setLetterMenuAnchor] = useState(null);
     const [letterDialogType, setLetterDialogType] = useState(null);
 
@@ -82,7 +81,7 @@ export const PatientDetailsPage = () => {
     const handleDeleteConfirm = async () => {
         setIsConfirmOpen(false);
         await deleteMutation.mutateAsync(id);
-        navigate('/dashboard');
+        navigate('/dashboard/patients');
     };
 
     const handleDeleteCancel = () => {
@@ -90,28 +89,28 @@ export const PatientDetailsPage = () => {
     };
 
     if (isLoading) return <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}><CircularProgress /></Box>;
-    if (isError || !patient) return <Alert severity="error">Patient not found</Alert>;
+    if (isError || !patient) return <Alert severity="error">{t("Patient not found", "تعذّر العثور على المريض")}</Alert>;
 
     return (
         <>
             <Helmet>
-                <title>{patient.firstName} {patient.lastName} | SAKINAH</title>
+                <title>{t("Patient Record | SAKINAH", "سجل المريض | سكينة")}</title>
             </Helmet>
 
             {/* Header */}
-            <Box sx={{ mb: 3, display: 'flex', alignItems: 'center', gap: 2 }}>
-                <IconButton component={RouterLink} to="/dashboard">
-                    <ArrowBackIcon />
+            <Box sx={{ mb: 3, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: { xs: 1, sm: 2 } }}>
+                <IconButton component={RouterLink} to="/dashboard/patients" aria-label={t("Back to patients", "العودة إلى المرضى")}>
+                    <ArrowBackIcon sx={{ transform: isRTL ? "scaleX(-1)" : undefined }} />
                 </IconButton>
-                <Typography variant="h4" fontWeight="bold">
+                <Typography variant="h4" component="h1" fontWeight="bold" sx={{ fontSize: { xs: "1.5rem", md: "2rem" }, overflowWrap: "anywhere" }}>
                     {patient.firstName} {patient.lastName}
                 </Typography>
                 <Chip
-                    label={patient.gender}
+                    label={patientValue(patient.gender, t)}
                     color={patient.gender === 'male' ? 'info' : 'secondary'}
-                    sx={{ textTransform: 'capitalize', ml: 1 }}
+                    sx={{ textTransform: 'capitalize' }}
                 />
-                <Box sx={{ ml: 'auto', display: 'flex', gap: 1 }}>
+                <Box sx={{ marginInlineStart: { sm: 'auto' }, display: 'flex', flexWrap: 'wrap', gap: 1, width: { xs: '100%', sm: 'auto' } }}>
                     {(isAdmin || isDoctor) && (
                         <>
                             <Button
@@ -119,15 +118,15 @@ export const PatientDetailsPage = () => {
                                 startIcon={<ArticleIcon />}
                                 onClick={e => setLetterMenuAnchor(e.currentTarget)}
                             >
-                                Generate Letter
+                                {t("Generate Letter", "إنشاء خطاب")}
                             </Button>
                             <Menu
                                 anchorEl={letterMenuAnchor}
                                 open={Boolean(letterMenuAnchor)}
                                 onClose={() => setLetterMenuAnchor(null)}
                             >
-                                <MenuItem onClick={() => { setLetterDialogType('hajj');  setLetterMenuAnchor(null); }}>Hajj Fitness Letter</MenuItem>
-                                <MenuItem onClick={() => { setLetterDialogType('umrah'); setLetterMenuAnchor(null); }}>Umrah Fitness Letter</MenuItem>
+                                <MenuItem onClick={() => { setLetterDialogType('hajj');  setLetterMenuAnchor(null); }}>{t("Hajj Fitness Letter", "مسودة خطاب اللياقة للحج")}</MenuItem>
+                                <MenuItem onClick={() => { setLetterDialogType('umrah'); setLetterMenuAnchor(null); }}>{t("Umrah Fitness Letter", "مسودة خطاب اللياقة للعمرة")}</MenuItem>
                             </Menu>
                         </>
                     )}
@@ -138,7 +137,7 @@ export const PatientDetailsPage = () => {
                             component={RouterLink}
                             to={`/dashboard/patients/${id}/edit`}
                         >
-                            Edit
+                            {t("Edit", "تعديل")}
                         </Button>
                     </PermissionGuard>
                     <PermissionGuard permission="patients.delete">
@@ -148,7 +147,7 @@ export const PatientDetailsPage = () => {
                             startIcon={<DeleteIcon />}
                             onClick={handleDeleteClick}
                         >
-                            Delete
+                            {t("Delete", "حذف")}
                         </Button>
                     </PermissionGuard>
                 </Box>
@@ -157,69 +156,69 @@ export const PatientDetailsPage = () => {
             {/* Main Content */}
             <Paper sx={{ width: '100%', mb: 4 }}>
                 <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
-                    <Tabs value={tabValue} onChange={handleTabChange} aria-label="patient tabs">
-                        <Tab label="Overview" />
-                        {hasPermission('patients.read') && <Tab label="Medical History" />}
-                        {hasPermission('prescriptions.read') && <Tab label="Prescriptions" />}
-                        {hasPermission('patients.update.vitals') && <Tab label="Vitals" />}
-                        {(hasPermission('documents.read') || hasPermission('documents.read.insurance')) && <Tab label="Documents" />}
-                        {hasPermission('patients.read') && <Tab label="Communication" />}
-                        {hasPermission('patients.update') && <Tab label="Clinical Notes" />}
-                        {hasPermission('patients.read') && <Tab label="Lab Results" />}
-                        {(isAdmin || isDoctor) && <Tab label="Access" />}
+                    <Tabs value={tabValue} onChange={handleTabChange} variant="scrollable" scrollButtons="auto" allowScrollButtonsMobile aria-label={t("patient tabs", "أقسام سجل المريض")}>
+                        <Tab id="patient-tab-overview" aria-controls="patient-tabpanel-overview" value="overview" label={t("Overview", "نظرة عامة")} />
+                        {hasPermission('patients.read') && <Tab id="patient-tab-history" aria-controls="patient-tabpanel-history" value="history" label={t("Medical History", "السجل الطبي")} />}
+                        {hasPermission('prescriptions.read') && <Tab id="patient-tab-prescriptions" aria-controls="patient-tabpanel-prescriptions" value="prescriptions" label={t("Prescriptions", "الوصفات الطبية")} />}
+                        {hasPermission('patients.update.vitals') && <Tab id="patient-tab-vitals" aria-controls="patient-tabpanel-vitals" value="vitals" label={t("Vitals", "العلامات الحيوية")} />}
+                        {(hasPermission('documents.read') || hasPermission('documents.read.insurance')) && <Tab id="patient-tab-documents" aria-controls="patient-tabpanel-documents" value="documents" label={t("Documents", "المستندات")} />}
+                        {hasPermission('patients.read') && <Tab id="patient-tab-communication" aria-controls="patient-tabpanel-communication" value="communication" label={t("Communication", "التواصل")} />}
+                        {hasPermission('patients.update') && <Tab id="patient-tab-notes" aria-controls="patient-tabpanel-notes" value="notes" label={t("Clinical Notes", "الملاحظات السريرية")} />}
+                        {hasPermission('patients.read') && <Tab id="patient-tab-labs" aria-controls="patient-tabpanel-labs" value="labs" label={t("Lab Results", "نتائج المختبر")} />}
+                        {(isAdmin || isDoctor) && <Tab id="patient-tab-access" aria-controls="patient-tabpanel-access" value="access" label={t("Access", "صلاحيات الوصول")} />}
                     </Tabs>
                 </Box>
 
                 {/* Overview Tab */}
-                <TabPanel value={tabValue} index={0}>
+                <TabPanel value={tabValue} index="overview">
                     <Grid container spacing={4}>
-                        <Grid item xs={12} md={4}>
+                        <Grid size={{ xs: 12, md: 4 }}>
                             <Card variant="outlined" sx={{ bgcolor: 'background.default' }}>
                                 <CardContent>
-                                    <Typography variant="h6" gutterBottom>Demographics</Typography>
+                                    <Typography variant="h6" gutterBottom>{t("Demographics", "البيانات الشخصية")}</Typography>
                                     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-                                        <Typography variant="body2" color="text.secondary">Phone</Typography>
+                                        <Typography variant="body2" color="text.secondary">{t("Phone", "الهاتف")}</Typography>
                                         <Typography variant="body1">{patient.phone}</Typography>
                                         <Divider sx={{ my: 1 }} />
 
-                                        <Typography variant="body2" color="text.secondary">Email</Typography>
-                                        <Typography variant="body1">{patient.email || 'N/A'}</Typography>
+                                        <Typography variant="body2" color="text.secondary">{t("Email", "البريد الإلكتروني")}</Typography>
+                                        <Typography variant="body1">{patient.email || t("N/A", "غير متاح")}</Typography>
                                         <Divider sx={{ my: 1 }} />
 
-                                        <Typography variant="body2" color="text.secondary">DOB</Typography>
+                                        <Typography variant="body2" color="text.secondary">{t("DOB", "تاريخ الميلاد")}</Typography>
                                         <Typography variant="body1">
-                                            {formatDate(patient.dob)}
+                                            {patientDate(patient.dob, locale)}
                                         </Typography>
                                         <Divider sx={{ my: 1 }} />
 
-                                        <Typography variant="body2" color="text.secondary">Address</Typography>
-                                        <Typography variant="body1">{patient.address || 'N/A'}</Typography>
+                                        <Typography variant="body2" color="text.secondary">{t("Address", "العنوان")}</Typography>
+                                        <Typography variant="body1">{patient.address || t("N/A", "غير متاح")}</Typography>
                                     </Box>
                                 </CardContent>
                             </Card>
                         </Grid>
-                        <Grid item xs={12} md={8}>
-                            <Typography variant="h6" gutterBottom>Recent Activity</Typography>
+                        <Grid size={{ xs: 12, md: 8 }}>
+                            <Typography variant="h6" gutterBottom>{t("Recent Activity", "النشاط الأخير")}</Typography>
                             <Alert severity="info" sx={{ mb: 2 }}>
-                                Last visit recorded on {formatDate(patient.updatedAt)}
+                                {t("Last visit recorded on", "تاريخ آخر زيارة مسجّلة:")} {patientDate(patient.updatedAt, locale)}
                             </Alert>
 
                             {/* Display Latest Vitals if available (Clinical users only) */}
                             {hasPermission('patients.read') && patient.complaints && patient.complaints.length > 0 && (
                                 <Card variant="outlined">
                                     <CardContent>
-                                        <Typography variant="subtitle1" fontWeight="bold">Latest Vitals</Typography>
+                                        <Typography variant="subtitle1" fontWeight="bold">{t("Latest Vitals", "أحدث العلامات الحيوية")}</Typography>
                                         <Grid container spacing={2} sx={{ mt: 1 }}>
-                                            <Grid item xs={3}>
-                                                <Typography variant="caption" color="text.secondary">BP</Typography>
+                                            <Grid size={{ xs: 3 }}>
+                                                <Typography variant="caption" color="text.secondary">{t("BP", "الضغط")}</Typography>
                                                 <Typography variant="h6">{patient.complaints[0].vitals?.bp || '-'}</Typography>
                                             </Grid>
-                                            <Grid item xs={3}>
-                                                <Typography variant="caption" color="text.secondary">HR</Typography>
-                                                <Typography variant="h6">{patient.complaints[0].vitals?.hr || '-'} bpm</Typography>
+                                            <Grid size={{ xs: 3 }}>
+                                                <Typography variant="caption" color="text.secondary">{t("HR", "النبض")}</Typography>
+                                                <Typography variant="h6">{patient.complaints[0].vitals?.hr || '-'} {t("bpm", "نبضة/دقيقة")}</Typography>
                                             </Grid>
-                                            <Grid item xs={3}>
-                                                <Typography variant="caption" color="text.secondary">Temp</Typography>
+                                            <Grid size={{ xs: 3 }}>
+                                                <Typography variant="caption" color="text.secondary">{t("Temp", "الحرارة")}</Typography>
                                                 <Typography variant="h6">{patient.complaints[0].vitals?.temp || '-'} °C</Typography>
                                             </Grid>
                                         </Grid>
@@ -232,9 +231,9 @@ export const PatientDetailsPage = () => {
 
                 {/* Medical History Tab */}
                 {hasPermission('patients.read') && (
-                    <TabPanel value={tabValue} index={1}>
+                    <TabPanel value={tabValue} index="history">
                         {(!patient.complaints || patient.complaints.length === 0) ? (
-                            <Typography color="text.secondary">No medical history recorded.</Typography>
+                            <Typography color="text.secondary">{t("No medical history recorded.", "لا يوجد سجل طبي بعد.")}</Typography>
                         ) : (
                             <Box>
                                 {patient.complaints.map((c, i) => (
@@ -242,17 +241,17 @@ export const PatientDetailsPage = () => {
                                         <CardContent>
                                             <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
                                                 <Typography variant="h6" color="primary">{c.chiefComplaint}</Typography>
-                                                <Typography variant="caption">{formatDate(c.visitDate)}</Typography>
+                                                <Typography variant="caption">{patientDate(c.visitDate, locale)}</Typography>
                                             </Box>
-                                            <Typography variant="body2" sx={{ mt: 1 }}><strong>Severity:</strong> {c.severity} | <strong>Duration:</strong> {c.duration}</Typography>
+                                            <Typography variant="body2" sx={{ mt: 1 }}><strong>{t("Severity:", "الشدة:")}</strong> {patientValue(c.severity, t)} | <strong>{t("Duration:", "المدة:")}</strong> {c.duration}</Typography>
                                             <Typography variant="body2" sx={{ mt: 1 }}>{c.notes}</Typography>
 
                                             {c.symptoms && c.symptoms.length > 0 && (
                                                 <Box sx={{ mt: 2 }}>
-                                                    <Typography variant="subtitle2">Symptoms:</Typography>
+                                                    <Typography variant="subtitle2">{t("Symptoms:", "الأعراض:")}</Typography>
                                                     <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 0.5 }}>
                                                         {c.symptoms.map((s, idx) => (
-                                                            <Chip key={idx} label={`${s.name} (${s.severity})`} size="small" variant="outlined" />
+                                                            <Chip key={idx} label={`${s.name} (${patientValue(s.severity, t)})`} size="small" variant="outlined" />
                                                         ))}
                                                     </Box>
                                                 </Box>
@@ -267,49 +266,49 @@ export const PatientDetailsPage = () => {
 
                 {/* Prescriptions Tab */}
                 {hasPermission('prescriptions.read') && (
-                    <TabPanel value={tabValue} index={2}>
+                    <TabPanel value={tabValue} index="prescriptions">
                         <PrescriptionsListPage />
                     </TabPanel>
                 )}
 
                 {/* Vitals Tab */}
                 {hasPermission('patients.update.vitals') && (
-                    <TabPanel value={tabValue} index={3}>
+                    <TabPanel value={tabValue} index="vitals">
                         <PatientVitalsTab patientId={id} patient={patient} />
                     </TabPanel>
                 )}
 
                 {/* Documents Tab */}
                 {(hasPermission('documents.read') || hasPermission('documents.read.insurance')) && (
-                    <TabPanel value={tabValue} index={4}>
+                    <TabPanel value={tabValue} index="documents">
                         <PatientDocumentsTab patientId={id} />
                     </TabPanel>
                 )}
 
                 {/* Communication Tab */}
                 {hasPermission('patients.read') && (
-                    <TabPanel value={tabValue} index={5}>
+                    <TabPanel value={tabValue} index="communication">
                         <PatientCommunicationTab patientId={id} patient={patient} />
                     </TabPanel>
                 )}
 
                 {/* Clinical Notes Tab */}
                 {hasPermission('patients.update') && (
-                    <TabPanel value={tabValue} index={6}>
+                    <TabPanel value={tabValue} index="notes">
                         <PatientClinicalNotesTab patientId={id} patient={patient} />
                     </TabPanel>
                 )}
 
                 {/* Lab Results Tab */}
                 {hasPermission('patients.read') && (
-                    <TabPanel value={tabValue} index={7}>
+                    <TabPanel value={tabValue} index="labs">
                         <PatientLabResultsTab patientId={id} patient={patient} />
                     </TabPanel>
                 )}
 
                 {/* Access Tab (Admin/Doctor Only) */}
                 {(isAdmin || isDoctor) && (
-                    <TabPanel value={tabValue} index={8}>
+                    <TabPanel value={tabValue} index="access">
                         <PatientAccessManagement
                             patientId={id}
                             patientName={`${patient.firstName} ${patient.lastName}`}
@@ -320,11 +319,11 @@ export const PatientDetailsPage = () => {
 
             <ConfirmModal
                 open={isConfirmOpen}
-                title="Delete Patient"
-                message={`Are you sure you want to delete ${patient.firstName} ${patient.lastName}? This action cannot be undone.`}
+                title={t("Delete Patient", "حذف المريض")}
+                message={t(`Delete ${patient.firstName} ${patient.lastName}? This action cannot be undone.`, `حذف ${patient.firstName} ${patient.lastName}؟ لا يمكن التراجع عن هذا الإجراء.`)}
                 onConfirm={handleDeleteConfirm}
                 onCancel={handleDeleteCancel}
-                confirmText="Delete"
+                confirmText={t("Delete", "حذف")}
                 severity="error"
             />
 
@@ -332,8 +331,6 @@ export const PatientDetailsPage = () => {
                 <HajjLetterDialog
                     open={!!letterDialogType}
                     onClose={() => setLetterDialogType(null)}
-                    patient={patient}
-                    doctor={currentUser}
                     letterType={letterDialogType}
                 />
             )}

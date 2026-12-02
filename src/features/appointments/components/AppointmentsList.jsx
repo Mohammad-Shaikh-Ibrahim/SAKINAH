@@ -1,3 +1,5 @@
+import { appointmentDate, appointmentTime, appointmentStatus, appointmentType } from './appointmentLocale';
+import { useLocale } from '@/shared/i18n';
 import React, { useState, useCallback } from 'react';
 import {
     Table,
@@ -33,6 +35,7 @@ const STATUS_COLOR = {
 };
 
 export const AppointmentsList = ({ appointments, onViewDetails }) => {
+    const { t, locale } = useLocale();
     const dispatch = useDispatch();
     const updateMutation = useUpdateAppointment();
     const bulkMutation = useBulkUpdateAppointments();
@@ -64,9 +67,9 @@ export const AppointmentsList = ({ appointments, onViewDetails }) => {
     const handleQuickStatus = async (apt, status) => {
         try {
             await updateMutation.mutateAsync({ id: apt.id, data: { status } });
-            dispatch(showToast({ message: `Appointment marked as ${status}`, severity: 'success' }));
+            dispatch(showToast({ message: t(`Appointment status: ${appointmentStatus(t, status)}`, `حالة الموعد: ${appointmentStatus(t, status)}`), severity: 'success' }));
         } catch {
-            dispatch(showToast({ message: 'Failed to update status', severity: 'error' }));
+            dispatch(showToast({ message: t("Failed to update status","تعذّر تحديث الحالة"), severity: 'error' }));
         }
     };
 
@@ -74,50 +77,52 @@ export const AppointmentsList = ({ appointments, onViewDetails }) => {
         const ids = [...selected];
         try {
             await bulkMutation.mutateAsync({ ids, data: { status } });
-            const label = status === 'completed' ? 'completed' : 'cancelled';
             dispatch(showToast({
-                message: `${ids.length} appointment${ids.length !== 1 ? 's' : ''} ${label}`,
+                message: t(
+                    `Updated appointments: ${new Intl.NumberFormat(locale).format(ids.length)}`,
+                    `عدد المواعيد المحدّثة: ${new Intl.NumberFormat(locale).format(ids.length)}`,
+                ),
                 severity: 'success',
             }));
             setSelected(new Set());
         } catch {
-            dispatch(showToast({ message: 'Bulk update failed', severity: 'error' }));
+            dispatch(showToast({ message: t("Bulk update failed","تعذّر تحديث المواعيد المحددة"), severity: 'error' }));
         }
     };
 
     if (appointments.length === 0) {
         return (
             <Paper sx={{ p: 4, textAlign: 'center', color: 'text.secondary' }}>
-                <Typography variant="h6">No appointments found</Typography>
-                <Typography variant="body2">Try adjusting your filters or book a new appointment.</Typography>
+                <Typography variant="h6">{t("No appointments found","لم يتم العثور على مواعيد")}</Typography>
+                <Typography variant="body2">{t("Try adjusting your filters or book a new appointment.","جرّب تغيير عوامل التصفية أو احجز موعدًا جديدًا.")}</Typography>
             </Paper>
         );
     }
 
     return (
         <Box sx={{ position: 'relative' }}>
-            <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
+            <TableContainer component={Paper} elevation={0} sx={{ overflowX: 'auto', border: '1px solid', borderColor: 'divider' }}>
                 <Table>
                     <TableHead sx={{ bgcolor: 'rgba(45, 149, 150, 0.05)' }}>
                         <TableRow>
                             <TableCell padding="checkbox">
-                                <Tooltip title={allScheduledSelected ? 'Deselect all' : 'Select all scheduled'}>
+                                <Tooltip title={allScheduledSelected ? t("Deselect all","إلغاء تحديد الكل") : t("Select all scheduled","تحديد كل المواعيد المجدولة")}>
                                     <Checkbox
                                         size="small"
                                         checked={allScheduledSelected}
                                         indeterminate={someSelected && !allScheduledSelected}
                                         onChange={handleSelectAll}
                                         disabled={scheduledIds.length === 0}
-                                        aria-label="select all scheduled appointments"
+                                        aria-label={t("select all scheduled appointments","تحديد كل المواعيد المجدولة")}
                                     />
                                 </Tooltip>
                             </TableCell>
-                            <TableCell sx={{ fontWeight: 'bold' }}>Patient</TableCell>
-                            <TableCell sx={{ fontWeight: 'bold' }}>Date & Time</TableCell>
-                            <TableCell sx={{ fontWeight: 'bold' }}>Type</TableCell>
-                            <TableCell sx={{ fontWeight: 'bold' }}>Status</TableCell>
-                            <TableCell sx={{ fontWeight: 'bold' }}>Reason</TableCell>
-                            <TableCell align="right" sx={{ fontWeight: 'bold' }}>Actions</TableCell>
+                            <TableCell sx={{ fontWeight: 'bold' }}>{t("Patient","المريض")}</TableCell>
+                            <TableCell sx={{ fontWeight: 'bold' }}>{t("Date & Time","التاريخ والوقت")}</TableCell>
+                            <TableCell sx={{ fontWeight: 'bold' }}>{t("Type","النوع")}</TableCell>
+                            <TableCell sx={{ fontWeight: 'bold' }}>{t("Status","الحالة")}</TableCell>
+                            <TableCell sx={{ fontWeight: 'bold' }}>{t("Reason","السبب")}</TableCell>
+                            <TableCell sx={{ textAlign: 'end', fontWeight: 'bold' }}>{t("Actions","الإجراءات")}</TableCell>
                         </TableRow>
                     </TableHead>
                     <TableBody>
@@ -137,11 +142,13 @@ export const AppointmentsList = ({ appointments, onViewDetails }) => {
                                             checked={isSelected}
                                             onChange={() => handleSelectOne(apt.id)}
                                             disabled={!isScheduled}
-                                            aria-label={`select appointment for ${apt.patientName}`}
+                                            aria-label={t(`Select appointment for ${apt.patientName}`, `تحديد موعد ${apt.patientName}`)}
                                         />
                                     </TableCell>
                                     <TableCell>
-                                        <Typography variant="subtitle2" fontWeight="bold">
+                                        <Typography variant="subtitle2" sx={{
+                                            fontWeight: "bold"
+                                        }}>
                                             {apt.patientName}
                                         </Typography>
                                         {(() => {
@@ -149,9 +156,12 @@ export const AppointmentsList = ({ appointments, onViewDetails }) => {
                                             if (!risk || risk.level === 'unknown' || risk.level === 'low') return null;
                                             const cfg = RISK_CHIP[risk.level];
                                             return (
-                                                <Tooltip title={`${risk.stats.missed} missed of ${risk.stats.total} past appointments (${risk.stats.rate}%)`}>
+                                                <Tooltip title={t(
+                                                    `Demo scheduling summary: ${risk.stats.missed} of ${risk.stats.total} appointments missed`,
+                                                    `ملخص جدولة تجريبي: لم يحضر ${risk.stats.missed} من أصل ${risk.stats.total}`,
+                                                )}>
                                                     <Chip
-                                                        label={cfg.label}
+                                                        label={t('Attendance history', 'سجل الحضور')}
                                                         color={cfg.color}
                                                         size="small"
                                                         sx={{ height: 16, fontSize: '0.6rem', mt: 0.25 }}
@@ -162,18 +172,19 @@ export const AppointmentsList = ({ appointments, onViewDetails }) => {
                                     </TableCell>
                                     <TableCell>
                                         <Box>
-                                            <Typography variant="body2">{apt.appointmentDate}</Typography>
-                                            <Typography variant="caption" color="text.secondary">
-                                                {apt.startTime} ({apt.duration} min)
-                                            </Typography>
+                                            <Typography variant="body2">{appointmentDate(locale, apt.appointmentDate)}</Typography>
+                                            <Typography variant="caption" sx={{
+                                                color: "text.secondary"
+                                            }}>
+                                                {appointmentTime(locale, apt.startTime)} ({apt.duration} {t("min)","دقيقة)")} </Typography>
                                         </Box>
                                     </TableCell>
                                     <TableCell>
-                                        <Chip label={apt.type} size="small" variant="outlined" sx={{ textTransform: 'capitalize' }} />
+                                        <Chip label={appointmentType(t, apt.type)} size="small" variant="outlined" sx={{ textTransform: 'capitalize' }} />
                                     </TableCell>
                                     <TableCell>
                                         <Chip
-                                            label={apt.status}
+                                            label={appointmentStatus(t, apt.status)}
                                             size="small"
                                             color={STATUS_COLOR[apt.status] ?? 'primary'}
                                             sx={{ fontWeight: 'bold', textTransform: 'uppercase', fontSize: '0.65rem' }}
@@ -184,26 +195,26 @@ export const AppointmentsList = ({ appointments, onViewDetails }) => {
                                             {apt.reason}
                                         </Typography>
                                     </TableCell>
-                                    <TableCell align="right">
+                                    <TableCell sx={{ textAlign: 'end' }}>
                                         <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'flex-end' }}>
                                             {isScheduled && (
                                                 <>
-                                                    <Tooltip title="Mark Complete">
+                                                    <Tooltip title={t("Mark Complete","تعيين كمكتمل")}>
                                                         <IconButton
                                                             size="small"
                                                             color="success"
-                                                            aria-label="mark complete"
+                                                            aria-label={t("mark complete","تعيين كمكتمل")}
                                                             disabled={updateMutation.isPending}
                                                             onClick={() => handleQuickStatus(apt, 'completed')}
                                                         >
                                                             <CheckCircleIcon fontSize="small" />
                                                         </IconButton>
                                                     </Tooltip>
-                                                    <Tooltip title="Cancel Appointment">
+                                                    <Tooltip title={t("Cancel Appointment","إلغاء الموعد")}>
                                                         <IconButton
                                                             size="small"
                                                             color="error"
-                                                            aria-label="cancel appointment"
+                                                            aria-label={t("cancel appointment","إلغاء الموعد")}
                                                             disabled={updateMutation.isPending}
                                                             onClick={() => handleQuickStatus(apt, 'cancelled')}
                                                         >
@@ -212,8 +223,8 @@ export const AppointmentsList = ({ appointments, onViewDetails }) => {
                                                     </Tooltip>
                                                 </>
                                             )}
-                                            <Tooltip title="View Details">
-                                                <IconButton size="small" color="primary" aria-label="view details" onClick={() => onViewDetails(apt)}>
+                                            <Tooltip title={t("View Details","عرض التفاصيل")}>
+                                                <IconButton size="small" color="primary" aria-label={t("view details","عرض التفاصيل")} onClick={() => onViewDetails(apt)}>
                                                     <VisibilityIcon fontSize="small" />
                                                 </IconButton>
                                             </Tooltip>
@@ -237,6 +248,7 @@ export const AppointmentsList = ({ appointments, onViewDetails }) => {
                         p: 1.5,
                         display: 'flex',
                         alignItems: 'center',
+                        flexWrap: 'wrap',
                         gap: 2,
                         bgcolor: 'primary.dark',
                         color: 'white',
@@ -244,9 +256,14 @@ export const AppointmentsList = ({ appointments, onViewDetails }) => {
                         zIndex: 10,
                     }}
                 >
-                    <Typography variant="body2" fontWeight="bold" sx={{ color: 'white', flexGrow: 1 }}>
-                        {selected.size} appointment{selected.size !== 1 ? 's' : ''} selected
-                    </Typography>
+                    <Typography
+                        variant="body2"
+                        sx={{
+                            fontWeight: "bold",
+                            color: 'white',
+                            flexGrow: 1
+                        }}>
+                        {t(`Selected appointments: ${new Intl.NumberFormat(locale).format(selected.size)}`, `المواعيد المحددة: ${new Intl.NumberFormat(locale).format(selected.size)}`)} </Typography>
                     <Button
                         size="small"
                         variant="contained"
@@ -255,9 +272,7 @@ export const AppointmentsList = ({ appointments, onViewDetails }) => {
                         disabled={bulkMutation.isPending}
                         onClick={() => handleBulkAction('completed')}
                         sx={{ bgcolor: 'success.main', '&:hover': { bgcolor: 'success.dark' } }}
-                    >
-                        Complete All
-                    </Button>
+                    >{t("Complete All","إكمال الكل")} </Button>
                     <Button
                         size="small"
                         variant="contained"
@@ -266,17 +281,13 @@ export const AppointmentsList = ({ appointments, onViewDetails }) => {
                         disabled={bulkMutation.isPending}
                         onClick={() => handleBulkAction('cancelled')}
                         sx={{ bgcolor: 'error.main', '&:hover': { bgcolor: 'error.dark' } }}
-                    >
-                        Cancel All
-                    </Button>
+                    >{t("Cancel All","إلغاء الكل")} </Button>
                     <Button
                         size="small"
                         variant="outlined"
                         sx={{ color: 'white', borderColor: 'rgba(255,255,255,0.5)' }}
                         onClick={() => setSelected(new Set())}
-                    >
-                        Clear
-                    </Button>
+                    >{t("Clear","مسح")} </Button>
                 </Paper>
             )}
         </Box>
