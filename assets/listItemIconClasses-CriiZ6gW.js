@@ -1,0 +1,1 @@
+import{gt as e,ht as t}from"./authSlice-BuEpLJHk.js";function n(t){return e(`MuiListItemIcon`,t)}var r=t(`MuiListItemIcon`,[`root`,`alignItemsFlexStart`]);export{r as n,n as t};

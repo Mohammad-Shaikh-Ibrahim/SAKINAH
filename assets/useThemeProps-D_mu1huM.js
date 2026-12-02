@@ -1,0 +1,1 @@
+import{ft as e,pt as t,vt as n}from"./authSlice-BuEpLJHk.js";var r=t();function i(t){let{theme:n,name:r,props:i}=t;return!n||!n.components||!n.components[r]||!n.components[r].defaultProps?i:e(n.components[r].defaultProps,i)}function a(e){let{props:t,name:r,defaultTheme:a,themeId:o}=e,s=n(a);return o&&(s=s[o]||s),i({theme:s,name:r,props:t})}export{i as n,r,a as t};

@@ -1,0 +1,1 @@
+import{n as e}from"./getReactElementRef-BikONk9c.js";function t(t){return e(t).defaultView||window}export{t};
