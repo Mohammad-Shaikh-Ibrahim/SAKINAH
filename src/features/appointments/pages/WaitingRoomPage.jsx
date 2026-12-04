@@ -143,7 +143,7 @@ export const WaitingRoomPage = () => {
 
     return (
         <>
-            <Helmet><title>{t("Waiting Room | SAKINAH","غرفة الانتظار ｜ سكينة")}</title></Helmet>
+            <Helmet><title>{t("Waiting Room | Sakinah","غرفة الانتظار ｜ سكينة")}</title></Helmet>
 
             {/* Header */}
             <Box sx={{ mb: 3, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 2 }}>

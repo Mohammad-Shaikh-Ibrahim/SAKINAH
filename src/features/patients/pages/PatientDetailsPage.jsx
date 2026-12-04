@@ -94,7 +94,7 @@ export const PatientDetailsPage = () => {
     return (
         <>
             <Helmet>
-                <title>{t("Patient Record | SAKINAH", "سجل المريض | سكينة")}</title>
+                <title>{t("Patient Record | Sakinah", "سجل المريض | سكينة")}</title>
             </Helmet>
 
             {/* Header */}

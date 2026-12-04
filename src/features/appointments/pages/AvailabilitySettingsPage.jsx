@@ -266,7 +266,7 @@ export const AvailabilitySettingsPage = () => {
     return (
         <Container maxWidth="lg">
             <Helmet>
-                <title>{t("Availability Settings | SAKINAH","إعدادات التوافر ｜ سكينة")}</title>
+                <title>{t("Availability Settings | Sakinah","إعدادات التوافر ｜ سكينة")}</title>
             </Helmet>
 
             <Box sx={{ mb: 4 }}>

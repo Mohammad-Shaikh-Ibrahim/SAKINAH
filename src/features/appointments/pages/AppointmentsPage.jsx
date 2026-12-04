@@ -85,7 +85,7 @@ export const AppointmentsPage = () => {
     return (
         <Container maxWidth="xl">
             <Helmet>
-                <title>{t("Appointments | SAKINAH","المواعيد ｜ سكينة")}</title>
+                <title>{t("Appointments | Sakinah","المواعيد ｜ سكينة")}</title>
             </Helmet>
 
             <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>

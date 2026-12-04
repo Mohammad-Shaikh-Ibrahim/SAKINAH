@@ -72,7 +72,7 @@ export const AdminDashboard = ({ user }) => {
 
     return (
         <>
-            <title>{t("Clinic Overview | SAKINAH", "نظرة عامة على العيادة | سكينة")}</title>
+            <title>{t("Clinic Overview | Sakinah", "نظرة عامة على العيادة | سكينة")}</title>
 
             {/* Banner */}
             <Paper sx={{ p: 3, mb: 3, background: 'linear-gradient(135deg, var(--sk-primary) 0%, var(--sk-hover) 100%)', color: 'white', borderRadius: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>

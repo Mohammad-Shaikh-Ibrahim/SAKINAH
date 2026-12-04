@@ -52,7 +52,7 @@ export const PrescriptionCreateEditPage = () => {
     return (
         <Container maxWidth="xl" sx={{ py: 3 }}>
             <Helmet>
-                <title>{t("New Prescription | SAKINAH","وصفة جديدة ｜ سكينة")}</title>
+                <title>{t("New Prescription | Sakinah","وصفة جديدة ｜ سكينة")}</title>
             </Helmet>
 
             {/* Header Section */}

@@ -131,7 +131,7 @@ export const FinancialDashboard = () => {
 
     return (
         <>
-            <title>{t("Financial Dashboard | SAKINAH", "لوحة المعلومات المالية | سكينة")}</title>
+            <title>{t("Financial Dashboard | Sakinah", "لوحة المعلومات المالية | سكينة")}</title>
 
             <Box sx={{ mb: 3, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 2 }}>
                 <Box>

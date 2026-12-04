@@ -63,7 +63,7 @@ export const NurseDashboard = ({ user }) => {
 
     return (
         <>
-            <title>{t("Dashboard | SAKINAH", "لوحة التحكم | سكينة")}</title>
+            <title>{t("Dashboard | Sakinah", "لوحة التحكم | سكينة")}</title>
 
             {/* Banner */}
             <Paper sx={{ p: 3, mb: 3, background: 'linear-gradient(135deg, #388e3c 0%, #1b5e20 100%)', color: 'white', borderRadius: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>

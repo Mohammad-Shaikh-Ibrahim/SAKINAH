@@ -117,7 +117,7 @@ export const PrescriptionDetailsPage = () => {
             <Box className="no-print" sx={{ display: 'block', displayPrint: 'none', bgcolor: 'background.default', minHeight: '100vh', pb: 8 }}>
                 <Container maxWidth="xl" sx={{ py: 4 }}>
                     <Helmet>
-                        <title>{t("Prescription Details | SAKINAH","تفاصيل الوصفة ｜ سكينة")}</title>
+                        <title>{t("Prescription Details | Sakinah","تفاصيل الوصفة ｜ سكينة")}</title>
                     </Helmet>
 
                     {/* Header */}

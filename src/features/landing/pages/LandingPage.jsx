@@ -41,7 +41,7 @@ export function LandingPage() {
                 <div className="sk-hero-visual" aria-hidden="true">
                     <svg className="sk-orbit" viewBox="0 0 450 390" fill="none" preserveAspectRatio="none"><ellipse cx="225" cy="204" rx="167" ry="151" /><ellipse cx="225" cy="204" rx="146" ry="130" /><path d="M47 204h356M225 46v316" /><circle cx="225" cy="53" r="4" /><circle cx="371" cy="204" r="4" /><circle cx="79" cy="204" r="4" /></svg>
                     <div className="sk-visual-card">
-                        <div className="sk-visual-heading"><img alt="" src={import.meta.env.BASE_URL + 'sakinah-mark.svg'} width="40" height="40" /><div><strong>{t('Workspace preview', 'معاينة مساحة العمل')}</strong><small>{t('SAKINAH DEMO', 'نسخة سكينة التجريبية')}</small></div></div>
+                        <div className="sk-visual-heading"><img alt="" src={import.meta.env.BASE_URL + 'sakinah-mark.svg'} width="40" height="40" /><div><strong>{t('Workspace preview', 'معاينة مساحة العمل')}</strong><small>{t('Sakinah demo', 'نسخة سكينة التجريبية')}</small></div></div>
                         {sections.map((item, index) => <div className="sk-visual-row" key={item.id}><span className="sk-row-index">0{index + 1}</span><span>{t(item.en, item.ar)}</span><span className="sk-visual-dot" /></div>)}
                     </div>
                     <span className="sk-visual-tag">{t('AR / EN', 'عربي / English')}</span>

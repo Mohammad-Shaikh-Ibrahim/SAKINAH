@@ -71,7 +71,7 @@ export const PatientsListPage = () => {
     return (
         <>
             <Helmet>
-                <title>{t("Patients | SAKINAH", "المرضى | سكينة")}</title>
+                <title>{t("Patients | Sakinah", "المرضى | سكينة")}</title>
             </Helmet>
 
             <Alert severity="info" sx={{ mb: 3, borderRadius: 2, bgcolor: 'rgba(53, 104, 84, 0.05)', color: 'primary.main', border: '1px solid', borderColor: 'primary.light' }}>

@@ -93,7 +93,7 @@ export const ReportIssueModal = ({ open, onClose, preselectedType = null }) => {
                             {t("Report Sent", "تم حفظ البلاغ")}
                         </Typography>
                         <Typography variant="body2" color="text.secondary">
-                            {t("Your administrator has been notified. Thank you for helping improve SAKINAH.", "حُفظ البلاغ في سجل التدقيق التجريبي على هذا المتصفح فقط.")}
+                            {t("Your administrator has been notified. Thank you for helping improve Sakinah.", "حُفظ البلاغ في سجل التدقيق التجريبي على هذا المتصفح فقط.")}
                         </Typography>
                     </Box>
                 </Collapse>

@@ -106,7 +106,7 @@ export const RefillQueuePage = () => {
 
     return (
         <>
-            <Helmet><title>{t("Refill Queue | SAKINAH","طلبات إعادة الصرف ｜ سكينة")}</title></Helmet>
+            <Helmet><title>{t("Refill Queue | Sakinah","طلبات إعادة الصرف ｜ سكينة")}</title></Helmet>
 
             <Box sx={{ mb: 3, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
                 <Box>

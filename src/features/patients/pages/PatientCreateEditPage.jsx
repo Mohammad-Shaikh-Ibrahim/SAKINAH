@@ -62,7 +62,7 @@ export const PatientCreateEditPage = () => {
     return (
         <Container maxWidth="md">
             <Helmet>
-                <title>{isEditMode ? t("Edit Patient | SAKINAH", "تعديل المريض | سكينة") : t("Add Patient | SAKINAH", "إضافة مريض | سكينة")}</title>
+                <title>{isEditMode ? t("Edit Patient | Sakinah", "تعديل المريض | سكينة") : t("Add Patient | Sakinah", "إضافة مريض | سكينة")}</title>
             </Helmet>
 
             <Box sx={{ mb: 4 }}>

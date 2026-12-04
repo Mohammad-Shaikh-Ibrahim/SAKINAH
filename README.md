@@ -1,4 +1,4 @@
-# SAKINAH · سكينة
+# Sakinah · سكينة
 
 [Open the clinic demo · افتح النسخة التجريبية](https://mohammad-shaikh-ibrahim.github.io/SAKINAH/) · [Documentation · دليل المشروع](docs/README.md)
 
